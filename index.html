@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My 3D Models — Shop</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #f4f1fb;
+    --card: #ffffff;
+    --accent: #7c4dff;
+    --accent2: #ff6ec7;
+    --text: #2d2a3e;
+    --muted: #8a86a3;
+    --shadow: 0 8px 24px rgba(124, 77, 255, 0.15);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    padding: 36px 20px 48px;
+    text-align: center;
+    color: white;
+    border-radius: 0 0 32px 32px;
+    position: relative;
+  }
+
+  header h1 {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  header p { opacity: 0.9; font-size: 1rem; }
+
+  /* ---- Language switcher ---- */
+  .lang-wrap {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 60;
+  }
+
+  /* ---- Orders button (for the owner) ---- */
+  .orders-btn {
+    position: fixed;
+    bottom: 110px;
+    left: 28px;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #26c6da, #2196f3);
+    color: white;
+    font-size: 1.8rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(33, 150, 243, 0.45);
+    transition: transform 0.2s ease;
+    line-height: 1;
+    z-index: 50;
+  }
+  .orders-btn:hover { transform: scale(1.1); }
+  body:not(.owner) .orders-btn { display: none; }
+
+  /* ---- Lock button (владелец закрывает магазин) ---- */
+  .lock-btn {
+    position: fixed;
+    bottom: 192px;
+    left: 28px;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #78909c, #455a64);
+    color: white;
+    font-size: 1.8rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(69, 90, 100, 0.45);
+    transition: transform 0.2s ease;
+    line-height: 1;
+    z-index: 50;
+  }
+  .lock-btn:hover { transform: scale(1.1); }
+  .lock-btn.locked {
+    background: linear-gradient(135deg, #ff5252, #d32f2f);
+    box-shadow: 0 8px 24px rgba(211, 47, 47, 0.45);
+  }
+  body:not(.owner) .lock-btn { display: none; }
+
+  .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #ff3b5c;
+    color: white;
+    border-radius: 999px;
+    min-width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 0 6px;
+    border: 2px solid white;
+  }
+  .badge.zero { display: none; }
+
+  .orders-list {
+    max-height: 45vh;
+    overflow-y: auto;
+    margin-bottom: 8px;
+  }
+
+  .order-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 2px;
+    border-bottom: 1px solid #eee6fa;
+    font-size: 1rem;
+  }
+  .order-row .order-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .order-row .order-name { font-weight: 600; word-break: break-word; }
+  .order-row .order-buyer { font-size: 0.85rem; color: var(--muted); word-break: break-all; }
+  .order-row .order-sum { color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+  .order-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 2px 4px;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .order-total .sum { color: var(--accent); }
+
+  .orders-empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px 0 10px;
+    font-size: 1.05rem;
+  }
+  .orders-empty .big { font-size: 2.5rem; margin-bottom: 8px; }
+
+  .lang-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+    transition: background 0.2s;
+  }
+  .lang-btn:hover { background: rgba(255, 255, 255, 0.35); }
+  .lang-btn .arrow {
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+  }
+  .lang-btn.open .arrow { transform: rotate(180deg); }
+
+  .lang-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+    padding: 8px;
+    display: none;
+    min-width: 180px;
+    max-height: 320px;
+    overflow-y: auto;
+    animation: pop 0.18s ease;
+  }
+  .lang-panel.open { display: block; }
+
+  .lang-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.98rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .lang-item:hover { background: #f0edf8; }
+  .lang-item.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-weight: 700;
+  }
+  .lang-item .flag { font-size: 1.2rem; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 20px;
+    padding: 28px 20px 120px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(124, 77, 255, 0.25);
+  }
+
+  .card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    background: #eee;
+  }
+
+  .card .info {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .card .name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    word-break: break-word;
+  }
+
+  .card .price {
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 1.25rem;
+  }
+
+  .card .buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .buy-btn {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .buy-btn:hover { opacity: 0.85; }
+
+  .del-btn {
+    background: #f0edf8;
+    color: var(--muted);
+    border: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .del-btn:hover { background: #ffe3e3; color: #e05555; }
+  .del-btn.confirm {
+    background: #ffe3e3;
+    color: #e05555;
+    font-weight: 700;
+    animation: shake 0.3s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+  }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 20px;
+    font-size: 1.1rem;
+    line-height: 1.7;
+  }
+  .empty .big { font-size: 3.5rem; margin-bottom: 12px; }
+
+  .add-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 2.4rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(124, 77, 255, 0.45);
+    transition: transform 0.2s ease;
+    line-height: 1;
+    z-index: 50;
+  }
+  .add-btn:hover { transform: scale(1.1) rotate(90deg); }
+
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45, 42, 62, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+    backdrop-filter: blur(3px);
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 24px;
+    padding: 26px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: pop 0.25s ease;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal h2 { margin-bottom: 18px; font-size: 1.4rem; }
+
+  .photo-drop {
+    border: 3px dashed #d5cdf0;
+    border-radius: 16px;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    margin-bottom: 14px;
+    overflow: hidden;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .photo-drop:hover { border-color: var(--accent); }
+  .photo-drop img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-drop .hint { font-size: 2rem; }
+
+  /* ---- Color picker ---- */
+  .colors-label {
+    font-size: 0.95rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+
+  .color-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  .color-swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.12);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+    padding: 0;
+  }
+  .color-swatch:hover { transform: scale(1.15); }
+  .color-swatch.selected {
+    box-shadow: 0 0 0 3px white, 0 0 0 6px var(--accent);
+  }
+  .color-swatch.selected::after {
+    content: '✓';
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+    text-shadow: 0 0 3px rgba(0,0,0,0.8);
+  }
+
+  .color-add {
+    background: #f0edf8;
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 1.3rem;
+    border: 2px dashed #c9c2e8;
+    line-height: 1;
+  }
+  .color-add:hover { border-color: var(--accent); color: var(--accent); }
+
+  .card .colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .card .color-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,0.15);
+  }
+
+  .card .color-chip {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  /* ---- Quantity per color ---- */
+  .qty-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .qty-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .qty-row .color-dot-lg {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+
+  .qty-row .x {
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .modal .qty-row input[type="number"] {
+    width: 90px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-bottom: 0;
+  }
+
+  .modal input[type="text"], .modal input[type="number"], .modal input[type="password"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e8e4f5;
+    border-radius: 12px;
+    font-size: 1rem;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal input:focus { border-color: var(--accent); }
+
+  .modal-buttons { display: flex; gap: 10px; margin-top: 6px; }
+
+  .save-btn {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border: none;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .save-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .cancel-btn {
+    background: #f0edf8;
+    color: var(--muted);
+    border: none;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 110px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: white;
+    padding: 12px 22px;
+    border-radius: 14px;
+    font-size: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ---- Auth (login / register) ---- */
+  .auth-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .auth-screen.hidden { display: none; }
+
+  .auth-card {
+    background: white;
+    border-radius: 24px;
+    padding: 30px 26px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    text-align: center;
+    animation: pop 0.25s ease;
+  }
+
+  .auth-emoji { font-size: 3rem; margin-bottom: 6px; }
+  .auth-card h2 { margin-bottom: 6px; }
+  .auth-sub { color: var(--muted); margin-bottom: 18px; }
+
+  .auth-card input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid #e8e4f5;
+    border-radius: 12px;
+    font-size: 1rem;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .auth-card input:focus { border-color: var(--accent); }
+
+  .auth-main { width: 100%; }
+
+  .owner-btn {
+    width: 100%;
+    margin-top: 16px;
+    background: #fff7e0;
+    border: 2px solid #f2c94c;
+    color: #b8860b;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .owner-btn:hover { background: #ffefc2; }
+
+  .auth-switch {
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 0.95rem;
+    margin-top: 14px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  /* ---- Logged-in user chip ---- */
+  .user-wrap {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+    z-index: 60;
+  }
+
+  .user-chip, .logout-btn {
+    background: rgba(255, 255, 255, 0.22);
+    border: 1.5px solid rgba(255, 255, 255, 0.5);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+  }
+
+  .logout-btn { cursor: pointer; transition: background 0.2s; }
+  .logout-btn:hover { background: rgba(255, 255, 255, 0.35); }
+
+  /* Плюсик видит только владелец */
+  body:not(.owner) .add-btn { display: none; }
+
+  /* ---- Share button ---- */
+  .share-btn {
+    position: fixed;
+    bottom: 28px;
+    left: 28px;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f2c94c, #ff9800);
+    color: white;
+    font-size: 1.8rem;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(255, 152, 0, 0.45);
+    transition: transform 0.2s ease;
+    line-height: 1;
+    z-index: 50;
+  }
+  .share-btn:hover { transform: scale(1.1); }
+  body:not(.owner) .share-btn { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="user-wrap" id="userWrap">
+    <span class="user-chip" id="userEmail"></span>
+    <button class="logout-btn" id="changeCodeBtn" title="Change secret code" style="display:none">🔑</button>
+    <button class="logout-btn" id="logoutBtn">Log out</button>
+  </div>
+  <div class="lang-wrap">
+    <button class="lang-btn" id="langBtn">
+      <span class="flag" id="langFlag">🇬🇧</span>
+      <span id="langName">English</span>
+      <span class="arrow">▼</span>
+    </button>
+    <div class="lang-panel" id="langPanel"></div>
+  </div>
+  <h1 id="tTitle">🖨️ My 3D Models</h1>
+  <p id="tTagline">Printed with love — pick and buy!</p>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<button class="add-btn" id="addBtn" title="Add a model">+</button>
+<button class="share-btn" id="shareBtn" title="Share with friends">📤</button>
+<button class="orders-btn" id="ordersBtn" title="Orders">📦<span class="badge zero" id="ordersBadge">0</span></button>
+<button class="lock-btn" id="lockBtn" title="Close the shop">🔓</button>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modalTitle">New model ✨</h2>
+    <div class="photo-drop" id="photoDrop">
+      <span class="hint">📷</span>
+      <span id="tPhotoHint">Tap to choose a photo</span>
+      <img id="photoPreview" style="display:none" alt="">
+    </div>
+    <input type="file" id="photoInput" accept="image/*" hidden>
+    <input type="text" id="nameInput" placeholder="Model name" maxlength="60">
+    <input type="number" id="priceInput" placeholder="Price (€)" min="0" step="0.01">
+    <div class="colors-label" id="tColorsLabel">Available colors</div>
+    <div class="color-grid" id="colorGrid"></div>
+    <input type="color" id="customColorInput" hidden>
+    <div class="colors-label" id="tQtyLabel" style="display:none">How many of each color?</div>
+    <div class="qty-list" id="qtyList"></div>
+    <div class="modal-buttons">
+      <button class="cancel-btn" id="cancelBtn">Cancel</button>
+      <button class="save-btn" id="saveBtn">Add 🚀</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="codeOverlay">
+  <div class="modal">
+    <h2 id="tCodeTitle">Change secret code 🔑</h2>
+    <input type="password" id="newCodeInput" placeholder="New secret code" maxlength="40">
+    <div class="modal-buttons">
+      <button class="cancel-btn" id="codeCancelBtn">Cancel</button>
+      <button class="save-btn" id="codeSaveBtn">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ordersOverlay">
+  <div class="modal">
+    <h2 id="tOrdersTitle">Orders 📦</h2>
+    <div class="orders-list" id="ordersList"></div>
+    <div class="modal-buttons">
+      <button class="cancel-btn" id="ordersClearBtn">Clear 🗑️</button>
+      <button class="save-btn" id="ordersCloseBtn">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-emoji">🖨️</div>
+    <h2 id="tAuthTitle">Welcome! 👋</h2>
+    <p class="auth-sub" id="tAuthSub">Sign in or create an account</p>
+    <input type="email" id="authEmail" placeholder="Email">
+    <input type="password" id="authPass" placeholder="Password">
+    <input type="password" id="authCode" placeholder="Secret seller code" style="display:none">
+    <button class="save-btn auth-main" id="authSubmit">Sign in</button>
+    <button class="auth-switch" id="authSwitch">No account? Create one!</button>
+    <button class="owner-btn" id="ownerBtn">👑 Owner sign-in</button>
+    <button class="auth-switch" id="authBack" style="display:none">← Back</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---------- Translations ----------
+  const LANGS = {
+    en: { flag: '🇬🇧', name: 'English', locale: 'en',
+      title: '🖨️ My 3D Models', tagline: 'Printed with love — pick and buy!',
+      emptyTitle: 'Nothing here yet!', emptyHint: 'Tap the <b>plus</b> button below to add your first model.',
+      modalTitle: 'New model ✨', photoHint: 'Tap to choose a photo',
+      namePh: 'Model name', pricePh: 'Price (€)', colorsLabel: 'Available colors', qtyLabel: 'How many of each color?',
+      cancel: 'Cancel', add: 'Add 🚀', buy: 'Buy 🛒', delTitle: 'Delete', addTitle: 'Add a model', sure: 'Sure?', deleted: 'Model deleted 🗑️',
+      buyToast: 'Yay! Message me to buy “{name}” 💌', delConfirm: 'Delete “{name}”?',
+      added: 'Model added! 🎉', needPhoto: 'Choose a photo first 📷',
+      needName: 'Write a model name ✏️', needPrice: 'Set a price 💰',
+      storageFull: 'Not enough space 😢 Try a smaller photo',
+      welcome: 'Welcome! 👋', authIntro: 'Sign in or create an account',
+      emailPh: 'Email', passwordPh: 'Password', ownerCodePh: 'Seller code (only for the owner)',
+      authHint: 'Buyers can leave the code empty',
+      signInBtn: 'Sign in', signUpBtn: 'Create account',
+      toSignUp: 'No account? Create one!', toSignIn: 'Already have an account? Sign in',
+      wrongPass: 'Wrong email or password 😢', userExists: 'This email already has an account',
+      fillAll: 'Enter email and password ✏️', badEmail: "That doesn't look like an email 🤔",
+      shortPass: 'Password needs at least 4 characters', wrongCode: 'Wrong seller code 😢',
+      hiOwner: 'Hi, boss! You are the seller 👑', hiBuyer: 'Welcome to the shop! 🛍️',
+      logout: 'Log out', loggedOut: 'See you soon! 👋',
+      ownerEntrance: '👑 Owner sign-in', ownerTitle: 'Owner sign-in 👑',
+      ownerSub: 'Enter your email, password and secret code', ownerSubmit: 'Sign in as owner',
+      backBtn: '← Back', codePh: 'Secret seller code',
+      share: 'Share with friends', shareReady: 'File saved! Send it to your friends 💌',
+      shareEmpty: 'Add a model first 😊',
+      ordersTitle: 'Orders 📦', noOrders: 'No orders yet', ordersTotal: 'Total',
+      ordersClear: 'Clear 🗑️', orderPlaced: 'Order sent! 🎉 The seller will see it 💌',
+      createCodeSub: 'First time! Make up your own secret code', changeCodeTitle: 'Change secret code 🔑',
+      newCodePh: 'New secret code', codeSaved: 'Secret code saved! 🔑',
+      shortCode: 'The code needs at least 4 characters',
+      lockClose: 'Close the shop', lockOpen: 'Open the shop',
+      lockedTitle: 'The shop is closed 🔒', lockedHint: 'Come back later!',
+      shopClosed: 'Shop is now closed 🔒', shopOpened: 'Shop is open again! 🎉' },
+    ru: { flag: '🇷🇺', name: 'Русский', locale: 'ru',
+      title: '🖨️ Мои 3D Модельки', tagline: 'Напечатано с любовью — выбирай и покупай!',
+      emptyTitle: 'Пока тут пусто!', emptyHint: 'Нажми на <b>плюсик</b> внизу, чтобы добавить свою первую модельку.',
+      modalTitle: 'Новая моделька ✨', photoHint: 'Нажми, чтобы выбрать фотку',
+      namePh: 'Название модельки', pricePh: 'Цена (€)', colorsLabel: 'Доступные цвета', qtyLabel: 'Сколько штук каждого цвета?',
+      cancel: 'Отмена', add: 'Добавить 🚀', buy: 'Купить 🛒', delTitle: 'Удалить', addTitle: 'Добавить модельку', sure: 'Точно?', deleted: 'Моделька удалена 🗑️',
+      buyToast: 'Ура! Напиши мне, чтобы купить «{name}» 💌', delConfirm: 'Удалить «{name}»?',
+      added: 'Моделька добавлена! 🎉', needPhoto: 'Сначала выбери фотку 📷',
+      needName: 'Напиши название модельки ✏️', needPrice: 'Укажи цену 💰',
+      storageFull: 'Не хватило места 😢 Попробуй фотку поменьше',
+      welcome: 'Привет! 👋', authIntro: 'Войди или создай аккаунт',
+      emailPh: 'Имейл', passwordPh: 'Пароль', ownerCodePh: 'Код продавца (только для владельца)',
+      authHint: 'Покупатели могут оставить код пустым',
+      signInBtn: 'Войти', signUpBtn: 'Создать аккаунт',
+      toSignUp: 'Нет аккаунта? Создай!', toSignIn: 'Уже есть аккаунт? Войди',
+      wrongPass: 'Неверный имейл или пароль 😢', userExists: 'У этого имейла уже есть аккаунт',
+      fillAll: 'Введи имейл и пароль ✏️', badEmail: 'Это не похоже на имейл 🤔',
+      shortPass: 'Пароль должен быть не короче 4 символов', wrongCode: 'Неверный код продавца 😢',
+      hiOwner: 'Привет, босс! Ты продавец 👑', hiBuyer: 'Добро пожаловать в магазин! 🛍️',
+      logout: 'Выйти', loggedOut: 'До встречи! 👋',
+      ownerEntrance: '👑 Вход для владельцев', ownerTitle: 'Вход для владельцев 👑',
+      ownerSub: 'Введи имейл, пароль и секретный код', ownerSubmit: 'Войти как владелец',
+      backBtn: '← Назад', codePh: 'Секретный код продавца',
+      share: 'Поделиться с друзьями', shareReady: 'Файл скачался! Отправь его друзьям 💌',
+      shareEmpty: 'Сначала добавь модельку 😊',
+      ordersTitle: 'Заказы 📦', noOrders: 'Заказов пока нет', ordersTotal: 'Итого',
+      ordersClear: 'Очистить 🗑️', orderPlaced: 'Заказ отправлен! 🎉 Продавец его увидит 💌',
+      createCodeSub: 'Первый раз! Придумай свой секретный код', changeCodeTitle: 'Сменить секретный код 🔑',
+      newCodePh: 'Новый секретный код', codeSaved: 'Секретный код сохранён! 🔑',
+      shortCode: 'Код должен быть не короче 4 символов',
+      lockClose: 'Закрыть магазин', lockOpen: 'Открыть магазин',
+      lockedTitle: 'Магазин закрыт 🔒', lockedHint: 'Заходи попозже!',
+      shopClosed: 'Магазин закрыт 🔒', shopOpened: 'Магазин снова открыт! 🎉' },
+    es: { flag: '🇪🇸', name: 'Español', locale: 'es',
+      title: '🖨️ Mis Modelos 3D', tagline: '¡Impreso con amor — elige y compra!',
+      emptyTitle: '¡Aún no hay nada!', emptyHint: 'Pulsa el botón <b>más</b> abajo para añadir tu primer modelo.',
+      modalTitle: 'Nuevo modelo ✨', photoHint: 'Pulsa para elegir una foto',
+      namePh: 'Nombre del modelo', pricePh: 'Precio (€)', colorsLabel: 'Colores disponibles', qtyLabel: '¿Cuántos de cada color?',
+      cancel: 'Cancelar', add: 'Añadir 🚀', buy: 'Comprar 🛒', delTitle: 'Eliminar', addTitle: 'Añadir un modelo', sure: '¿Seguro?', deleted: 'Modelo eliminado 🗑️',
+      buyToast: '¡Genial! Escríbeme para comprar «{name}» 💌', delConfirm: '¿Eliminar «{name}»?',
+      added: '¡Modelo añadido! 🎉', needPhoto: 'Primero elige una foto 📷',
+      needName: 'Escribe un nombre ✏️', needPrice: 'Pon un precio 💰',
+      storageFull: 'No hay espacio 😢 Prueba una foto más pequeña',
+      welcome: '¡Hola! 👋', authIntro: 'Inicia sesión o crea una cuenta',
+      emailPh: 'Correo', passwordPh: 'Contraseña', ownerCodePh: 'Código de vendedor (solo el dueño)',
+      authHint: 'Los compradores pueden dejarlo vacío',
+      signInBtn: 'Entrar', signUpBtn: 'Crear cuenta',
+      toSignUp: '¿Sin cuenta? ¡Crea una!', toSignIn: '¿Ya tienes cuenta? Entra',
+      wrongPass: 'Correo o contraseña incorrectos 😢', userExists: 'Este correo ya tiene cuenta',
+      fillAll: 'Escribe correo y contraseña ✏️', badEmail: 'Eso no parece un correo 🤔',
+      shortPass: 'La contraseña necesita al menos 4 caracteres', wrongCode: 'Código de vendedor incorrecto 😢',
+      hiOwner: '¡Hola, jefe! Eres el vendedor 👑', hiBuyer: '¡Bienvenido a la tienda! 🛍️',
+      logout: 'Salir', loggedOut: '¡Hasta pronto! 👋',
+      ownerEntrance: '👑 Acceso para dueños', ownerTitle: 'Acceso para dueños 👑',
+      ownerSub: 'Escribe tu correo, contraseña y código secreto', ownerSubmit: 'Entrar como dueño',
+      backBtn: '← Volver', codePh: 'Código secreto de vendedor',
+      share: 'Compartir con amigos', shareReady: '¡Archivo guardado! Envíalo a tus amigos 💌',
+      shareEmpty: 'Añade un modelo primero 😊',
+      ordersTitle: 'Pedidos 📦', noOrders: 'Aún no hay pedidos', ordersTotal: 'Total',
+      ordersClear: 'Borrar 🗑️', orderPlaced: '¡Pedido enviado! 🎉 El vendedor lo verá 💌',
+      createCodeSub: '¡Primera vez! Inventa tu propio código secreto', changeCodeTitle: 'Cambiar código secreto 🔑',
+      newCodePh: 'Nuevo código secreto', codeSaved: '¡Código secreto guardado! 🔑',
+      shortCode: 'El código necesita al menos 4 caracteres',
+      lockClose: 'Cerrar la tienda', lockOpen: 'Abrir la tienda',
+      lockedTitle: 'La tienda está cerrada 🔒', lockedHint: '¡Vuelve más tarde!',
+      shopClosed: 'Tienda cerrada 🔒', shopOpened: '¡La tienda está abierta de nuevo! 🎉' },
+    fr: { flag: '🇫🇷', name: 'Français', locale: 'fr',
+      title: '🖨️ Mes Modèles 3D', tagline: 'Imprimé avec amour — choisis et achète !',
+      emptyTitle: 'Rien ici pour l’instant !', emptyHint: 'Appuie sur le bouton <b>plus</b> en bas pour ajouter ton premier modèle.',
+      modalTitle: 'Nouveau modèle ✨', photoHint: 'Appuie pour choisir une photo',
+      namePh: 'Nom du modèle', pricePh: 'Prix (€)', colorsLabel: 'Couleurs disponibles', qtyLabel: 'Combien de chaque couleur ?',
+      cancel: 'Annuler', add: 'Ajouter 🚀', buy: 'Acheter 🛒', delTitle: 'Supprimer', addTitle: 'Ajouter un modèle', sure: 'Sûr ?', deleted: 'Modèle supprimé 🗑️',
+      buyToast: 'Youpi ! Écris-moi pour acheter « {name} » 💌', delConfirm: 'Supprimer « {name} » ?',
+      added: 'Modèle ajouté ! 🎉', needPhoto: 'Choisis d’abord une photo 📷',
+      needName: 'Écris un nom ✏️', needPrice: 'Indique un prix 💰',
+      storageFull: 'Plus de place 😢 Essaie une photo plus petite',
+      welcome: 'Salut ! 👋', authIntro: 'Connecte-toi ou crée un compte',
+      emailPh: 'E-mail', passwordPh: 'Mot de passe', ownerCodePh: 'Code vendeur (propriétaire uniquement)',
+      authHint: 'Les acheteurs peuvent laisser vide',
+      signInBtn: 'Se connecter', signUpBtn: 'Créer un compte',
+      toSignUp: 'Pas de compte ? Crée-en un !', toSignIn: 'Déjà un compte ? Connecte-toi',
+      wrongPass: 'E-mail ou mot de passe incorrect 😢', userExists: 'Cet e-mail a déjà un compte',
+      fillAll: 'Écris e-mail et mot de passe ✏️', badEmail: 'Ça ne ressemble pas à un e-mail 🤔',
+      shortPass: 'Le mot de passe doit faire au moins 4 caractères', wrongCode: 'Code vendeur incorrect 😢',
+      hiOwner: 'Salut, chef ! Tu es le vendeur 👑', hiBuyer: 'Bienvenue dans la boutique ! 🛍️',
+      logout: 'Déconnexion', loggedOut: 'À bientôt ! 👋',
+      ownerEntrance: '👑 Accès propriétaire', ownerTitle: 'Accès propriétaire 👑',
+      ownerSub: 'Entre ton e-mail, mot de passe et code secret', ownerSubmit: 'Entrer comme propriétaire',
+      backBtn: '← Retour', codePh: 'Code secret vendeur',
+      share: 'Partager avec des amis', shareReady: 'Fichier téléchargé ! Envoie-le à tes amis 💌',
+      shareEmpty: 'Ajoute d’abord un modèle 😊',
+      ordersTitle: 'Commandes 📦', noOrders: 'Pas encore de commandes', ordersTotal: 'Total',
+      ordersClear: 'Effacer 🗑️', orderPlaced: 'Commande envoyée ! 🎉 Le vendeur la verra 💌',
+      createCodeSub: 'Première fois ! Invente ton propre code secret', changeCodeTitle: 'Changer le code secret 🔑',
+      newCodePh: 'Nouveau code secret', codeSaved: 'Code secret enregistré ! 🔑',
+      shortCode: 'Le code doit faire au moins 4 caractères',
+      lockClose: 'Fermer la boutique', lockOpen: 'Ouvrir la boutique',
+      lockedTitle: 'La boutique est fermée 🔒', lockedHint: 'Reviens plus tard !',
+      shopClosed: 'Boutique fermée 🔒', shopOpened: 'La boutique est rouverte ! 🎉' },
+    de: { flag: '🇩🇪', name: 'Deutsch', locale: 'de',
+      title: '🖨️ Meine 3D-Modelle', tagline: 'Mit Liebe gedruckt — aussuchen und kaufen!',
+      emptyTitle: 'Noch nichts hier!', emptyHint: 'Tippe unten auf das <b>Plus</b>, um dein erstes Modell hinzuzufügen.',
+      modalTitle: 'Neues Modell ✨', photoHint: 'Tippe, um ein Foto zu wählen',
+      namePh: 'Modellname', pricePh: 'Preis (€)', colorsLabel: 'Verfügbare Farben', qtyLabel: 'Wie viele pro Farbe?',
+      cancel: 'Abbrechen', add: 'Hinzufügen 🚀', buy: 'Kaufen 🛒', delTitle: 'Löschen', addTitle: 'Modell hinzufügen', sure: 'Sicher?', deleted: 'Modell gelöscht 🗑️',
+      buyToast: 'Juhu! Schreib mir, um „{name}“ zu kaufen 💌', delConfirm: '„{name}“ löschen?',
+      added: 'Modell hinzugefügt! 🎉', needPhoto: 'Wähle zuerst ein Foto 📷',
+      needName: 'Schreibe einen Namen ✏️', needPrice: 'Gib einen Preis an 💰',
+      storageFull: 'Kein Platz mehr 😢 Versuche ein kleineres Foto',
+      welcome: 'Hallo! 👋', authIntro: 'Melde dich an oder erstelle ein Konto',
+      emailPh: 'E-Mail', passwordPh: 'Passwort', ownerCodePh: 'Verkäufer-Code (nur Besitzer)',
+      authHint: 'Käufer können das Feld leer lassen',
+      signInBtn: 'Anmelden', signUpBtn: 'Konto erstellen',
+      toSignUp: 'Kein Konto? Erstelle eins!', toSignIn: 'Schon ein Konto? Anmelden',
+      wrongPass: 'E-Mail oder Passwort falsch 😢', userExists: 'Diese E-Mail hat schon ein Konto',
+      fillAll: 'E-Mail und Passwort eingeben ✏️', badEmail: 'Das sieht nicht wie eine E-Mail aus 🤔',
+      shortPass: 'Passwort braucht mindestens 4 Zeichen', wrongCode: 'Falscher Verkäufer-Code 😢',
+      hiOwner: 'Hallo, Boss! Du bist der Verkäufer 👑', hiBuyer: 'Willkommen im Shop! 🛍️',
+      logout: 'Abmelden', loggedOut: 'Bis bald! 👋',
+      ownerEntrance: '👑 Zugang für Besitzer', ownerTitle: 'Zugang für Besitzer 👑',
+      ownerSub: 'Gib E-Mail, Passwort und Geheimcode ein', ownerSubmit: 'Als Besitzer anmelden',
+      backBtn: '← Zurück', codePh: 'Geheimer Verkäufer-Code',
+      share: 'Mit Freunden teilen', shareReady: 'Datei gespeichert! Schick sie deinen Freunden 💌',
+      shareEmpty: 'Füge zuerst ein Modell hinzu 😊',
+      ordersTitle: 'Bestellungen 📦', noOrders: 'Noch keine Bestellungen', ordersTotal: 'Gesamt',
+      ordersClear: 'Leeren 🗑️', orderPlaced: 'Bestellung gesendet! 🎉 Der Verkäufer sieht sie 💌',
+      createCodeSub: 'Das erste Mal! Denk dir deinen eigenen Geheimcode aus', changeCodeTitle: 'Geheimcode ändern 🔑',
+      newCodePh: 'Neuer Geheimcode', codeSaved: 'Geheimcode gespeichert! 🔑',
+      shortCode: 'Der Code braucht mindestens 4 Zeichen',
+      lockClose: 'Shop schließen', lockOpen: 'Shop öffnen',
+      lockedTitle: 'Der Shop ist geschlossen 🔒', lockedHint: 'Komm später wieder!',
+      shopClosed: 'Shop geschlossen 🔒', shopOpened: 'Shop ist wieder offen! 🎉' },
+    it: { flag: '🇮🇹', name: 'Italiano', locale: 'it',
+      title: '🖨️ I Miei Modelli 3D', tagline: 'Stampato con amore — scegli e compra!',
+      emptyTitle: 'Ancora niente qui!', emptyHint: 'Tocca il pulsante <b>più</b> in basso per aggiungere il tuo primo modello.',
+      modalTitle: 'Nuovo modello ✨', photoHint: 'Tocca per scegliere una foto',
+      namePh: 'Nome del modello', pricePh: 'Prezzo (€)', colorsLabel: 'Colori disponibili', qtyLabel: 'Quanti per ogni colore?',
+      cancel: 'Annulla', add: 'Aggiungi 🚀', buy: 'Compra 🛒', delTitle: 'Elimina', addTitle: 'Aggiungi un modello', sure: 'Sicuro?', deleted: 'Modello eliminato 🗑️',
+      buyToast: 'Evviva! Scrivimi per comprare «{name}» 💌', delConfirm: 'Eliminare «{name}»?',
+      added: 'Modello aggiunto! 🎉', needPhoto: 'Prima scegli una foto 📷',
+      needName: 'Scrivi un nome ✏️', needPrice: 'Metti un prezzo 💰',
+      storageFull: 'Spazio finito 😢 Prova una foto più piccola',
+      welcome: 'Ciao! 👋', authIntro: 'Accedi o crea un account',
+      emailPh: 'E-mail', passwordPh: 'Password', ownerCodePh: 'Codice venditore (solo proprietario)',
+      authHint: 'I compratori possono lasciarlo vuoto',
+      signInBtn: 'Accedi', signUpBtn: 'Crea account',
+      toSignUp: 'Niente account? Creane uno!', toSignIn: 'Hai già un account? Accedi',
+      wrongPass: 'E-mail o password sbagliata 😢', userExists: 'Questa e-mail ha già un account',
+      fillAll: 'Scrivi e-mail e password ✏️', badEmail: 'Non sembra una e-mail 🤔',
+      shortPass: 'La password deve avere almeno 4 caratteri', wrongCode: 'Codice venditore sbagliato 😢',
+      hiOwner: 'Ciao, capo! Sei il venditore 👑', hiBuyer: 'Benvenuto nel negozio! 🛍️',
+      logout: 'Esci', loggedOut: 'A presto! 👋',
+      ownerEntrance: '👑 Accesso proprietario', ownerTitle: 'Accesso proprietario 👑',
+      ownerSub: 'Inserisci e-mail, password e codice segreto', ownerSubmit: 'Entra come proprietario',
+      backBtn: '← Indietro', codePh: 'Codice segreto venditore',
+      share: 'Condividi con gli amici', shareReady: 'File salvato! Mandalo ai tuoi amici 💌',
+      shareEmpty: 'Aggiungi prima un modello 😊',
+      ordersTitle: 'Ordini 📦', noOrders: 'Ancora nessun ordine', ordersTotal: 'Totale',
+      ordersClear: 'Svuota 🗑️', orderPlaced: 'Ordine inviato! 🎉 Il venditore lo vedrà 💌',
+      createCodeSub: 'Prima volta! Inventa il tuo codice segreto', changeCodeTitle: 'Cambia codice segreto 🔑',
+      newCodePh: 'Nuovo codice segreto', codeSaved: 'Codice segreto salvato! 🔑',
+      shortCode: 'Il codice deve avere almeno 4 caratteri',
+      lockClose: 'Chiudi il negozio', lockOpen: 'Apri il negozio',
+      lockedTitle: 'Il negozio è chiuso 🔒', lockedHint: 'Torna più tardi!',
+      shopClosed: 'Negozio chiuso 🔒', shopOpened: 'Il negozio è di nuovo aperto! 🎉' },
+    pt: { flag: '🇵🇹', name: 'Português', locale: 'pt',
+      title: '🖨️ Meus Modelos 3D', tagline: 'Impresso com amor — escolha e compre!',
+      emptyTitle: 'Nada aqui ainda!', emptyHint: 'Toque no botão <b>mais</b> abaixo para adicionar seu primeiro modelo.',
+      modalTitle: 'Novo modelo ✨', photoHint: 'Toque para escolher uma foto',
+      namePh: 'Nome do modelo', pricePh: 'Preço (€)', colorsLabel: 'Cores disponíveis', qtyLabel: 'Quantos de cada cor?',
+      cancel: 'Cancelar', add: 'Adicionar 🚀', buy: 'Comprar 🛒', delTitle: 'Excluir', addTitle: 'Adicionar um modelo', sure: 'Certeza?', deleted: 'Modelo excluído 🗑️',
+      buyToast: 'Oba! Me escreva para comprar «{name}» 💌', delConfirm: 'Excluir «{name}»?',
+      added: 'Modelo adicionado! 🎉', needPhoto: 'Primeiro escolha uma foto 📷',
+      needName: 'Escreva um nome ✏️', needPrice: 'Defina um preço 💰',
+      storageFull: 'Sem espaço 😢 Tente uma foto menor',
+      welcome: 'Olá! 👋', authIntro: 'Entre ou crie uma conta',
+      emailPh: 'E-mail', passwordPh: 'Senha', ownerCodePh: 'Código de vendedor (só o dono)',
+      authHint: 'Compradores podem deixar vazio',
+      signInBtn: 'Entrar', signUpBtn: 'Criar conta',
+      toSignUp: 'Sem conta? Crie uma!', toSignIn: 'Já tem conta? Entre',
+      wrongPass: 'E-mail ou senha errados 😢', userExists: 'Este e-mail já tem conta',
+      fillAll: 'Digite e-mail e senha ✏️', badEmail: 'Isso não parece um e-mail 🤔',
+      shortPass: 'A senha precisa de pelo menos 4 caracteres', wrongCode: 'Código de vendedor errado 😢',
+      hiOwner: 'Olá, chefe! Você é o vendedor 👑', hiBuyer: 'Bem-vindo à loja! 🛍️',
+      logout: 'Sair', loggedOut: 'Até logo! 👋',
+      ownerEntrance: '👑 Acesso do dono', ownerTitle: 'Acesso do dono 👑',
+      ownerSub: 'Digite e-mail, senha e código secreto', ownerSubmit: 'Entrar como dono',
+      backBtn: '← Voltar', codePh: 'Código secreto de vendedor',
+      share: 'Compartilhar com amigos', shareReady: 'Arquivo salvo! Envie para seus amigos 💌',
+      shareEmpty: 'Adicione um modelo primeiro 😊',
+      ordersTitle: 'Pedidos 📦', noOrders: 'Ainda não há pedidos', ordersTotal: 'Total',
+      ordersClear: 'Limpar 🗑️', orderPlaced: 'Pedido enviado! 🎉 O vendedor vai ver 💌',
+      createCodeSub: 'Primeira vez! Invente seu próprio código secreto', changeCodeTitle: 'Mudar código secreto 🔑',
+      newCodePh: 'Novo código secreto', codeSaved: 'Código secreto salvo! 🔑',
+      shortCode: 'O código precisa de pelo menos 4 caracteres',
+      lockClose: 'Fechar a loja', lockOpen: 'Abrir a loja',
+      lockedTitle: 'A loja está fechada 🔒', lockedHint: 'Volte mais tarde!',
+      shopClosed: 'Loja fechada 🔒', shopOpened: 'A loja está aberta de novo! 🎉' },
+    tr: { flag: '🇹🇷', name: 'Türkçe', locale: 'tr',
+      title: '🖨️ 3D Modellerim', tagline: 'Sevgiyle basıldı — seç ve satın al!',
+      emptyTitle: 'Burada henüz bir şey yok!', emptyHint: 'İlk modelini eklemek için aşağıdaki <b>artı</b> düğmesine bas.',
+      modalTitle: 'Yeni model ✨', photoHint: 'Fotoğraf seçmek için dokun',
+      namePh: 'Model adı', pricePh: 'Fiyat (€)', colorsLabel: 'Mevcut renkler', qtyLabel: 'Her renkten kaç tane?',
+      cancel: 'İptal', add: 'Ekle 🚀', buy: 'Satın al 🛒', delTitle: 'Sil', addTitle: 'Model ekle', sure: 'Emin misin?', deleted: 'Model silindi 🗑️',
+      buyToast: 'Yaşasın! “{name}” almak için bana yaz 💌', delConfirm: '“{name}” silinsin mi?',
+      added: 'Model eklendi! 🎉', needPhoto: 'Önce bir fotoğraf seç 📷',
+      needName: 'Bir ad yaz ✏️', needPrice: 'Bir fiyat gir 💰',
+      storageFull: 'Yer kalmadı 😢 Daha küçük bir fotoğraf dene',
+      welcome: 'Merhaba! 👋', authIntro: 'Giriş yap veya hesap oluştur',
+      emailPh: 'E-posta', passwordPh: 'Şifre', ownerCodePh: 'Satıcı kodu (sadece sahibi)',
+      authHint: 'Alıcılar kodu boş bırakabilir',
+      signInBtn: 'Giriş yap', signUpBtn: 'Hesap oluştur',
+      toSignUp: 'Hesabın yok mu? Oluştur!', toSignIn: 'Hesabın var mı? Giriş yap',
+      wrongPass: 'E-posta veya şifre yanlış 😢', userExists: 'Bu e-postanın zaten hesabı var',
+      fillAll: 'E-posta ve şifre yaz ✏️', badEmail: 'Bu bir e-postaya benzemiyor 🤔',
+      shortPass: 'Şifre en az 4 karakter olmalı', wrongCode: 'Satıcı kodu yanlış 😢',
+      hiOwner: 'Merhaba patron! Satıcı sensin 👑', hiBuyer: 'Mağazaya hoş geldin! 🛍️',
+      logout: 'Çıkış', loggedOut: 'Görüşürüz! 👋',
+      ownerEntrance: '👑 Sahip girişi', ownerTitle: 'Sahip girişi 👑',
+      ownerSub: 'E-posta, şifre ve gizli kodu gir', ownerSubmit: 'Sahip olarak gir',
+      backBtn: '← Geri', codePh: 'Gizli satıcı kodu',
+      share: 'Arkadaşlarınla paylaş', shareReady: 'Dosya kaydedildi! Arkadaşlarına gönder 💌',
+      shareEmpty: 'Önce bir model ekle 😊',
+      ordersTitle: 'Siparişler 📦', noOrders: 'Henüz sipariş yok', ordersTotal: 'Toplam',
+      ordersClear: 'Temizle 🗑️', orderPlaced: 'Sipariş gönderildi! 🎉 Satıcı görecek 💌',
+      createCodeSub: 'İlk kez! Kendi gizli kodunu uydur', changeCodeTitle: 'Gizli kodu değiştir 🔑',
+      newCodePh: 'Yeni gizli kod', codeSaved: 'Gizli kod kaydedildi! 🔑',
+      shortCode: 'Kod en az 4 karakter olmalı',
+      lockClose: 'Mağazayı kapat', lockOpen: 'Mağazayı aç',
+      lockedTitle: 'Mağaza kapalı 🔒', lockedHint: 'Sonra tekrar gel!',
+      shopClosed: 'Mağaza kapatıldı 🔒', shopOpened: 'Mağaza yeniden açık! 🎉' },
+    zh: { flag: '🇨🇳', name: '中文', locale: 'zh',
+      title: '🖨️ 我的3D模型', tagline: '用爱打印——挑选购买吧！',
+      emptyTitle: '这里还什么都没有！', emptyHint: '点击下方的<b>加号</b>按钮，添加你的第一个模型。',
+      modalTitle: '新模型 ✨', photoHint: '点击选择照片',
+      namePh: '模型名称', pricePh: '价格（€）', colorsLabel: '可选颜色', qtyLabel: '每种颜色有几个？',
+      cancel: '取消', add: '添加 🚀', buy: '购买 🛒', delTitle: '删除', addTitle: '添加模型', sure: '确定？', deleted: '模型已删除 🗑️',
+      buyToast: '太棒了！想买“{name}”就给我留言吧 💌', delConfirm: '删除“{name}”吗？',
+      added: '模型已添加！🎉', needPhoto: '请先选择照片 📷',
+      needName: '请写模型名称 ✏️', needPrice: '请填写价格 💰',
+      storageFull: '空间不够了 😢 试试小一点的照片',
+      welcome: '你好！👋', authIntro: '登录或创建账户',
+      emailPh: '邮箱', passwordPh: '密码', ownerCodePh: '卖家代码（仅店主）',
+      authHint: '买家可以不填代码',
+      signInBtn: '登录', signUpBtn: '创建账户',
+      toSignUp: '没有账户？创建一个！', toSignIn: '已有账户？登录',
+      wrongPass: '邮箱或密码错误 😢', userExists: '该邮箱已有账户',
+      fillAll: '请输入邮箱和密码 ✏️', badEmail: '这不像一个邮箱 🤔',
+      shortPass: '密码至少需要4个字符', wrongCode: '卖家代码错误 😢',
+      hiOwner: '你好，老板！你是卖家 👑', hiBuyer: '欢迎来到商店！🛍️',
+      logout: '退出', loggedOut: '再见！👋',
+      ownerEntrance: '👑 店主入口', ownerTitle: '店主入口 👑',
+      ownerSub: '输入邮箱、密码和秘密代码', ownerSubmit: '以店主身份登录',
+      backBtn: '← 返回', codePh: '秘密卖家代码',
+      share: '分享给朋友', shareReady: '文件已保存！发给你的朋友吧 💌',
+      shareEmpty: '先添加一个模型吧 😊',
+      ordersTitle: '订单 📦', noOrders: '还没有订单', ordersTotal: '总计',
+      ordersClear: '清空 🗑️', orderPlaced: '订单已发送！🎉 卖家会看到 💌',
+      createCodeSub: '第一次！自己想一个秘密代码吧', changeCodeTitle: '更改秘密代码 🔑',
+      newCodePh: '新的秘密代码', codeSaved: '秘密代码已保存！🔑',
+      shortCode: '代码至少需要4个字符',
+      lockClose: '关闭商店', lockOpen: '打开商店',
+      lockedTitle: '商店已关闭 🔒', lockedHint: '晚点再来吧！',
+      shopClosed: '商店已关闭 🔒', shopOpened: '商店又开门啦！🎉' },
+    ja: { flag: '🇯🇵', name: '日本語', locale: 'ja',
+      title: '🖨️ わたしの3Dモデル', tagline: '愛をこめてプリント——選んで買ってね！',
+      emptyTitle: 'まだ何もないよ！', emptyHint: '下の<b>プラス</b>ボタンを押して、最初のモデルを追加しよう。',
+      modalTitle: '新しいモデル ✨', photoHint: 'タップして写真を選ぶ',
+      namePh: 'モデルの名前', pricePh: '価格（€）', colorsLabel: '選べる色', qtyLabel: '各色いくつある？',
+      cancel: 'キャンセル', add: '追加 🚀', buy: '購入 🛒', delTitle: '削除', addTitle: 'モデルを追加', sure: '本当に？', deleted: 'モデルを削除したよ 🗑️',
+      buyToast: 'やったー！「{name}」を買いたい人はメッセージしてね 💌', delConfirm: '「{name}」を削除する？',
+      added: 'モデルを追加したよ！🎉', needPhoto: 'まず写真を選んでね 📷',
+      needName: '名前を書いてね ✏️', needPrice: '価格を入れてね 💰',
+      storageFull: '容量が足りないよ 😢 小さい写真で試してね',
+      welcome: 'こんにちは！👋', authIntro: 'ログインまたはアカウント作成',
+      emailPh: 'メール', passwordPh: 'パスワード', ownerCodePh: '販売者コード（オーナー用）',
+      authHint: '買う人はコードなしでOK',
+      signInBtn: 'ログイン', signUpBtn: 'アカウント作成',
+      toSignUp: 'アカウントがない？作ろう！', toSignIn: 'アカウントがある？ログイン',
+      wrongPass: 'メールかパスワードが違うよ 😢', userExists: 'このメールはもう登録済みだよ',
+      fillAll: 'メールとパスワードを入れてね ✏️', badEmail: 'メールアドレスじゃないみたい 🤔',
+      shortPass: 'パスワードは4文字以上にしてね', wrongCode: '販売者コードが違うよ 😢',
+      hiOwner: 'こんにちは、ボス！あなたが販売者だよ 👑', hiBuyer: 'お店へようこそ！🛍️',
+      logout: 'ログアウト', loggedOut: 'またね！👋',
+      ownerEntrance: '👑 オーナー入口', ownerTitle: 'オーナー入口 👑',
+      ownerSub: 'メール、パスワード、ひみつのコードを入れてね', ownerSubmit: 'オーナーとしてログイン',
+      backBtn: '← もどる', codePh: 'ひみつの販売者コード',
+      share: '友だちにシェア', shareReady: 'ファイルを保存したよ！友だちに送ってね 💌',
+      shareEmpty: 'まずモデルを追加してね 😊',
+      ordersTitle: '注文 📦', noOrders: 'まだ注文はないよ', ordersTotal: '合計',
+      ordersClear: 'クリア 🗑️', orderPlaced: '注文を送ったよ！🎉 売り手に届くよ 💌',
+      createCodeSub: 'はじめてだね！自分だけのひみつコードを作ろう', changeCodeTitle: 'ひみつコードを変更 🔑',
+      newCodePh: '新しいひみつコード', codeSaved: 'ひみつコードを保存したよ！🔑',
+      shortCode: 'コードは4文字以上にしてね',
+      lockClose: 'お店を閉める', lockOpen: 'お店を開ける',
+      lockedTitle: 'お店はお休み中 🔒', lockedHint: 'また来てね！',
+      shopClosed: 'お店を閉めたよ 🔒', shopOpened: 'お店をまた開けたよ！🎉' }
+  };
+
+  let lang = 'en';
+  try {
+    const savedLang = localStorage.getItem('lang3d');
+    if (savedLang && LANGS[savedLang]) lang = savedLang;
+  } catch (e) {}
+
+  function t(key) { return LANGS[lang][key]; }
+
+  function formatPrice(value) {
+    try {
+      return new Intl.NumberFormat(LANGS[lang].locale, {
+        style: 'currency', currency: 'EUR',
+        minimumFractionDigits: 0, maximumFractionDigits: 2
+      }).format(value);
+    } catch (e) { return value + ' €'; }
+  }
+
+  // ---------- Elements ----------
+  const grid = document.getElementById('grid');
+  const overlay = document.getElementById('overlay');
+  const photoDrop = document.getElementById('photoDrop');
+  const photoInput = document.getElementById('photoInput');
+  const photoPreview = document.getElementById('photoPreview');
+  const nameInput = document.getElementById('nameInput');
+  const priceInput = document.getElementById('priceInput');
+  const toast = document.getElementById('toast');
+  const langBtn = document.getElementById('langBtn');
+  const langPanel = document.getElementById('langPanel');
+
+  let models = [];
+  let currentPhoto = null;
+
+  // ---------- Auth (аккаунты и вход) ----------
+  // Имейл хозяина магазина — он всегда входит как владелец, без кода
+  const OWNER_EMAIL = 'mx.nacu@gmail.com';
+  // Секретный код продавца владелец придумывает сам при первом входе
+  let ownerCode = null;
+  let users = [];
+  let session = null;
+  let isOwner = false;
+  let authMode = 'in'; // 'in' — вход, 'up' — регистрация
+  let authView = 'buyer'; // 'buyer' — обычная форма, 'owner' — вход для владельцев
+
+  const authScreen = document.getElementById('authScreen');
+  const authEmail = document.getElementById('authEmail');
+  const authPass = document.getElementById('authPass');
+  const authCode = document.getElementById('authCode');
+  const authSubmit = document.getElementById('authSubmit');
+  const authSwitch = document.getElementById('authSwitch');
+  const ownerBtn = document.getElementById('ownerBtn');
+  const authBack = document.getElementById('authBack');
+  const userWrap = document.getElementById('userWrap');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  function loadAuth() {
+    try {
+      const u = JSON.parse(localStorage.getItem('users3d') || '[]');
+      if (Array.isArray(u)) users = u;
+    } catch (e) {}
+    try { session = localStorage.getItem('session3d'); } catch (e) {}
+    try { ownerCode = localStorage.getItem('ownerCode3d') || null; } catch (e) {}
+  }
+
+  function saveUsers() {
+    try { localStorage.setItem('users3d', JSON.stringify(users)); } catch (e) {}
+  }
+
+  function applyAuthTexts() {
+    authEmail.placeholder = t('emailPh');
+    authPass.placeholder = t('passwordPh');
+    authCode.placeholder = t('codePh');
+    document.getElementById('changeCodeBtn').title = t('changeCodeTitle');
+    document.getElementById('tCodeTitle').textContent = t('changeCodeTitle');
+    document.getElementById('newCodeInput').placeholder = t('newCodePh');
+    document.getElementById('codeCancelBtn').textContent = t('cancel');
+    logoutBtn.textContent = t('logout');
+    ownerBtn.textContent = t('ownerEntrance');
+    authBack.textContent = t('backBtn');
+    if (authView === 'owner') {
+      document.getElementById('tAuthTitle').textContent = t('ownerTitle');
+      // Первый вход владельца — он сам придумывает секретный код
+      document.getElementById('tAuthSub').textContent = ownerCode ? t('ownerSub') : t('createCodeSub');
+      authCode.style.display = 'block';
+      authSubmit.textContent = t('ownerSubmit');
+      authSwitch.style.display = 'none';
+      ownerBtn.style.display = 'none';
+      authBack.style.display = 'inline-block';
+    } else {
+      document.getElementById('tAuthTitle').textContent = t('welcome');
+      document.getElementById('tAuthSub').textContent = t('authIntro');
+      authCode.style.display = 'none';
+      authSubmit.textContent = authMode === 'in' ? t('signInBtn') : t('signUpBtn');
+      authSwitch.style.display = 'inline-block';
+      ownerBtn.style.display = 'block';
+      authBack.style.display = 'none';
+    }
+  }
+
+  function updateAuthUI() {
+    const u = users.find(x => x.email === session);
+    if (!u) session = null;
+    isOwner = !!(u && u.owner);
+    document.body.classList.toggle('owner', isOwner);
+    authScreen.classList.toggle('hidden', !!u);
+    userWrap.style.display = u ? 'flex' : 'none';
+    if (u) document.getElementById('userEmail').textContent = (u.owner ? '👑 ' : '🛍️ ') + u.email;
+    document.getElementById('changeCodeBtn').style.display = isOwner ? '' : 'none';
+    render();
+  }
+
+  // ---------- Смена секретного кода (кнопка 🔑 сверху) ----------
+  const codeOverlay = document.getElementById('codeOverlay');
+  const newCodeInput = document.getElementById('newCodeInput');
+
+  document.getElementById('changeCodeBtn').onclick = () => {
+    newCodeInput.value = '';
+    codeOverlay.classList.add('open');
+    newCodeInput.focus();
+  };
+
+  document.getElementById('codeCancelBtn').onclick = () => codeOverlay.classList.remove('open');
+  codeOverlay.onclick = (e) => { if (e.target === codeOverlay) codeOverlay.classList.remove('open'); };
+
+  document.getElementById('codeSaveBtn').onclick = () => {
+    const code = newCodeInput.value.trim();
+    if (code.length < 4) { showToast(t('shortCode')); return; }
+    ownerCode = code;
+    try { localStorage.setItem('ownerCode3d', code); } catch (e) {}
+    codeOverlay.classList.remove('open');
+    showToast(t('codeSaved'));
+  };
+
+  authSwitch.onclick = () => {
+    authMode = authMode === 'in' ? 'up' : 'in';
+    applyAuthTexts();
+  };
+
+  ownerBtn.onclick = () => {
+    authView = 'owner';
+    authCode.value = '';
+    applyAuthTexts();
+  };
+
+  authBack.onclick = () => {
+    authView = 'buyer';
+    authCode.value = '';
+    applyAuthTexts();
+  };
+
+  authSubmit.onclick = () => {
+    const email = authEmail.value.trim().toLowerCase();
+    const pass = authPass.value;
+    const code = authCode.value.trim();
+    if (!email || !pass) { showToast(t('fillAll')); return; }
+    if (!email.includes('@') || !email.includes('.')) { showToast(t('badEmail')); return; }
+
+    if (authView === 'owner') {
+      // Вход для владельцев: имейл + пароль + секретный код.
+      // Первый раз код придумывает сам владелец, дальше — сверяем.
+      if (!ownerCode) {
+        if (code.length < 4) { showToast(t('shortCode')); return; }
+        ownerCode = code;
+        try { localStorage.setItem('ownerCode3d', code); } catch (e) {}
+      } else if (code !== ownerCode) { showToast(t('wrongCode')); return; }
+      let u = users.find(x => x.email === email);
+      if (u) {
+        if (u.pass !== pass) { showToast(t('wrongPass')); return; }
+        u.owner = true;
+      } else {
+        if (pass.length < 4) { showToast(t('shortPass')); return; }
+        u = { email, pass, owner: true };
+        users.push(u);
+      }
+      saveUsers();
+    } else if (authMode === 'up') {
+      if (users.some(u => u.email === email)) { showToast(t('userExists')); return; }
+      if (pass.length < 4) { showToast(t('shortPass')); return; }
+      users.push({ email, pass, owner: false });
+      saveUsers();
+    } else {
+      const u = users.find(x => x.email === email && x.pass === pass);
+      if (!u) { showToast(t('wrongPass')); return; }
+    }
+
+    // Хозяйский имейл всегда получает корону
+    const ownerU = users.find(x => x.email === email);
+    if (ownerU && email === OWNER_EMAIL && !ownerU.owner) {
+      ownerU.owner = true;
+      saveUsers();
+    }
+
+    session = email;
+    try { localStorage.setItem('session3d', email); } catch (e) {}
+    authPass.value = '';
+    authCode.value = '';
+    authView = 'buyer';
+    applyAuthTexts();
+    const u = users.find(x => x.email === email);
+    showToast(u.owner ? t('hiOwner') : t('hiBuyer'));
+    updateAuthUI();
+  };
+
+  logoutBtn.onclick = () => {
+    session = null;
+    try { localStorage.removeItem('session3d'); } catch (e) {}
+    authView = 'buyer';
+    applyAuthTexts();
+    showToast(t('loggedOut'));
+    updateAuthUI();
+  };
+
+  // ---------- Colors ----------
+  const PALETTE = [
+    '#ffffff', '#000000', '#9e9e9e', '#e53935', '#ff9800', '#ffd600',
+    '#4caf50', '#00bcd4', '#2196f3', '#673ab7', '#e91e63', '#8d6e63'
+  ];
+  let customColors = [];
+  let selectedColors = [];
+  let qtyMap = {};
+  const colorGrid = document.getElementById('colorGrid');
+  const customColorInput = document.getElementById('customColorInput');
+  const qtyList = document.getElementById('qtyList');
+  const qtyLabel = document.getElementById('tQtyLabel');
+
+  function buildQtyList() {
+    qtyList.innerHTML = '';
+    qtyLabel.style.display = selectedColors.length ? 'block' : 'none';
+    selectedColors.forEach(color => {
+      const row = document.createElement('div');
+      row.className = 'qty-row';
+
+      const dot = document.createElement('span');
+      dot.className = 'color-dot-lg';
+      dot.style.background = color;
+
+      const x = document.createElement('span');
+      x.className = 'x';
+      x.textContent = '×';
+
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '1';
+      input.value = qtyMap[color] || 1;
+      input.oninput = () => { qtyMap[color] = input.value; };
+
+      row.append(dot, x, input);
+      qtyList.appendChild(row);
+    });
+  }
+
+  function buildColorGrid() {
+    colorGrid.innerHTML = '';
+    PALETTE.concat(customColors).forEach(color => {
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'color-swatch' + (selectedColors.includes(color) ? ' selected' : '');
+      sw.style.background = color;
+      sw.onclick = () => {
+        const idx = selectedColors.indexOf(color);
+        if (idx === -1) selectedColors.push(color);
+        else selectedColors.splice(idx, 1);
+        buildColorGrid();
+        buildQtyList();
+      };
+      colorGrid.appendChild(sw);
+    });
+    const plus = document.createElement('button');
+    plus.type = 'button';
+    plus.className = 'color-swatch color-add';
+    plus.textContent = '+';
+    plus.onclick = () => customColorInput.click();
+    colorGrid.appendChild(plus);
+  }
+
+  customColorInput.onchange = () => {
+    const color = customColorInput.value;
+    if (!PALETTE.includes(color) && !customColors.includes(color)) customColors.push(color);
+    if (!selectedColors.includes(color)) selectedColors.push(color);
+    buildColorGrid();
+    buildQtyList();
+  };
+
+  function loadModels() {
+    try {
+      const d = JSON.parse(localStorage.getItem('models3d') || '[]');
+      if (Array.isArray(d)) return d;
+    } catch (e) {}
+    return [];
+  }
+
+  models = loadModels();
+
+  // ---------- Lock (владелец может закрыть магазин) ----------
+  let shopLocked = false;
+  try { shopLocked = localStorage.getItem('locked3d') === '1'; } catch (e) {}
+  const lockBtn = document.getElementById('lockBtn');
+
+  function updateLockBtn() {
+    lockBtn.textContent = shopLocked ? '🔒' : '🔓';
+    lockBtn.title = shopLocked ? t('lockOpen') : t('lockClose');
+    lockBtn.classList.toggle('locked', shopLocked);
+  }
+
+  lockBtn.onclick = () => {
+    shopLocked = !shopLocked;
+    try { localStorage.setItem('locked3d', shopLocked ? '1' : '0'); } catch (e) {}
+    updateLockBtn();
+    render();
+    showToast(shopLocked ? t('shopClosed') : t('shopOpened'));
+  };
+
+  // ---------- Orders (заказы для владельца) ----------
+  let orders = [];
+
+  function loadOrders() {
+    try {
+      const d = JSON.parse(localStorage.getItem('orders3d') || '[]');
+      if (Array.isArray(d)) return d;
+    } catch (e) {}
+    return [];
+  }
+
+  orders = loadOrders();
+
+  function saveOrders() {
+    try { localStorage.setItem('orders3d', JSON.stringify(orders)); } catch (e) {}
+  }
+
+  const ordersBadge = document.getElementById('ordersBadge');
+  const ordersOverlay = document.getElementById('ordersOverlay');
+  const ordersList = document.getElementById('ordersList');
+
+  function updateOrdersBadge() {
+    ordersBadge.textContent = orders.length;
+    ordersBadge.classList.toggle('zero', orders.length === 0);
+  }
+
+  function renderOrders() {
+    ordersList.innerHTML = '';
+    if (orders.length === 0) {
+      ordersList.innerHTML = `<div class="orders-empty"><div class="big">🕐</div>${t('noOrders')}</div>`;
+      return;
+    }
+    let total = 0;
+    orders.slice().reverse().forEach(o => {
+      total += Number(o.price) || 0;
+      const row = document.createElement('div');
+      row.className = 'order-row';
+
+      const left = document.createElement('div');
+      left.className = 'order-left';
+
+      const name = document.createElement('span');
+      name.className = 'order-name';
+      name.textContent = '🛒 ' + o.name;
+
+      const buyer = document.createElement('span');
+      buyer.className = 'order-buyer';
+      const when = o.ts ? new Date(o.ts).toLocaleString(LANGS[lang].locale, {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+      }) : '';
+      buyer.textContent = '🛍️ ' + (o.buyer || '?') + (when ? ' · ' + when : '');
+
+      left.append(name, buyer);
+
+      const sum = document.createElement('span');
+      sum.className = 'order-sum';
+      sum.textContent = formatPrice(Number(o.price) || 0);
+
+      row.append(left, sum);
+      ordersList.appendChild(row);
+    });
+    const totalRow = document.createElement('div');
+    totalRow.className = 'order-total';
+    totalRow.innerHTML = `<span>${t('ordersTotal')}</span><span class="sum">${formatPrice(total)}</span>`;
+    ordersList.appendChild(totalRow);
+  }
+
+  document.getElementById('ordersBtn').onclick = () => {
+    renderOrders();
+    ordersOverlay.classList.add('open');
+  };
+
+  document.getElementById('ordersCloseBtn').onclick = () => ordersOverlay.classList.remove('open');
+  ordersOverlay.onclick = (e) => { if (e.target === ordersOverlay) ordersOverlay.classList.remove('open'); };
+
+  const ordersClearBtn = document.getElementById('ordersClearBtn');
+  ordersClearBtn.onclick = () => {
+    // Первое нажатие — «Точно?», второе — очищаем список заказов
+    if (!ordersClearBtn.classList.contains('confirm')) {
+      ordersClearBtn.classList.add('confirm');
+      ordersClearBtn.textContent = t('sure');
+      ordersClearBtn._t = setTimeout(() => {
+        ordersClearBtn.classList.remove('confirm');
+        ordersClearBtn.textContent = t('ordersClear');
+      }, 3000);
+      return;
+    }
+    clearTimeout(ordersClearBtn._t);
+    ordersClearBtn.classList.remove('confirm');
+    ordersClearBtn.textContent = t('ordersClear');
+    orders = [];
+    saveOrders();
+    updateOrdersBadge();
+    renderOrders();
+  };
+
+  function save() {
+    try {
+      localStorage.setItem('models3d', JSON.stringify(models));
+    } catch (e) {
+      showToast(t('storageFull'));
+    }
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  // ---------- Language UI ----------
+  function buildLangPanel() {
+    langPanel.innerHTML = '';
+    Object.keys(LANGS).forEach(code => {
+      const item = document.createElement('button');
+      item.className = 'lang-item' + (code === lang ? ' active' : '');
+      const flag = document.createElement('span');
+      flag.className = 'flag';
+      flag.textContent = LANGS[code].flag;
+      const name = document.createElement('span');
+      name.textContent = LANGS[code].name;
+      item.append(flag, name);
+      item.onclick = () => {
+        lang = code;
+        try { localStorage.setItem('lang3d', code); } catch (e) {}
+        langPanel.classList.remove('open');
+        langBtn.classList.remove('open');
+        applyLang();
+      };
+      langPanel.appendChild(item);
+    });
+  }
+
+  function applyLang() {
+    document.documentElement.lang = LANGS[lang].locale;
+    document.title = LANGS[lang].title.replace('🖨️ ', '') + ' — Shop';
+    document.getElementById('langFlag').textContent = LANGS[lang].flag;
+    document.getElementById('langName').textContent = LANGS[lang].name;
+    document.getElementById('tTitle').textContent = t('title');
+    document.getElementById('tTagline').textContent = t('tagline');
+    document.getElementById('modalTitle').textContent = t('modalTitle');
+    document.getElementById('tPhotoHint').textContent = t('photoHint');
+    nameInput.placeholder = t('namePh');
+    priceInput.placeholder = t('pricePh');
+    document.getElementById('tColorsLabel').textContent = t('colorsLabel');
+    qtyLabel.textContent = t('qtyLabel');
+    document.getElementById('cancelBtn').textContent = t('cancel');
+    document.getElementById('saveBtn').textContent = t('add');
+    document.getElementById('addBtn').title = t('addTitle');
+    document.getElementById('shareBtn').title = t('share');
+    document.getElementById('ordersBtn').title = t('ordersTitle');
+    updateLockBtn();
+    document.getElementById('tOrdersTitle').textContent = t('ordersTitle');
+    ordersClearBtn.classList.remove('confirm');
+    ordersClearBtn.textContent = t('ordersClear');
+    document.getElementById('ordersCloseBtn').textContent = 'OK';
+    if (ordersOverlay.classList.contains('open')) renderOrders();
+    applyAuthTexts();
+    buildLangPanel();
+    render();
+  }
+
+  langBtn.onclick = (e) => {
+    e.stopPropagation();
+    langPanel.classList.toggle('open');
+    langBtn.classList.toggle('open');
+  };
+
+  document.addEventListener('click', (e) => {
+    if (!langPanel.contains(e.target) && e.target !== langBtn) {
+      langPanel.classList.remove('open');
+      langBtn.classList.remove('open');
+    }
+  });
+
+  // ---------- Rendering ----------
+  function render() {
+    grid.innerHTML = '';
+    // Магазин закрыт — покупатели видят только замочек, владелец видит всё
+    if (shopLocked && !isOwner) {
+      grid.innerHTML = `<div class="empty">
+        <div class="big">🔒</div>
+        ${t('lockedTitle')}<br>
+        ${t('lockedHint')}
+      </div>`;
+      return;
+    }
+    if (models.length === 0) {
+      grid.innerHTML = `<div class="empty">
+        <div class="big">🧸</div>
+        ${t('emptyTitle')}<br>
+        ${t('emptyHint')}
+      </div>`;
+      return;
+    }
+    models.forEach((m, i) => {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const img = document.createElement('img');
+      img.src = m.photo;
+      img.alt = m.name;
+
+      const info = document.createElement('div');
+      info.className = 'info';
+
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = m.name;
+
+      const price = document.createElement('div');
+      price.className = 'price';
+      price.textContent = formatPrice(Number(m.price));
+
+      let colorsRow = null;
+      if (Array.isArray(m.colors) && m.colors.length) {
+        colorsRow = document.createElement('div');
+        colorsRow.className = 'colors';
+        m.colors.forEach(entry => {
+          // Старые модельки хранят цвет строкой, новые — объектом с количеством
+          const color = typeof entry === 'string' ? entry : entry.color;
+          const qty = typeof entry === 'string' ? null : entry.qty;
+          const chip = document.createElement('span');
+          chip.className = 'color-chip';
+          const dot = document.createElement('span');
+          dot.className = 'color-dot';
+          dot.style.background = color;
+          chip.appendChild(dot);
+          if (qty) {
+            const label = document.createElement('span');
+            label.textContent = '×' + qty;
+            chip.appendChild(label);
+          }
+          colorsRow.appendChild(chip);
+        });
+      }
+
+      const buttons = document.createElement('div');
+      buttons.className = 'buttons';
+
+      const buyBtn = document.createElement('button');
+      buyBtn.className = 'buy-btn';
+      buyBtn.textContent = t('buy');
+      buyBtn.onclick = () => {
+        orders.push({ name: m.name, price: Number(m.price), buyer: session || '?', ts: Date.now() });
+        saveOrders();
+        updateOrdersBadge();
+        showToast(t('orderPlaced'));
+      };
+
+      buttons.append(buyBtn);
+
+      // Удалять модельки может только владелец
+      if (isOwner) {
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.textContent = '🗑️';
+        delBtn.title = t('delTitle');
+        delBtn.onclick = () => {
+          // Первое нажатие — спрашиваем «Точно?», второе — удаляем
+          if (!delBtn.classList.contains('confirm')) {
+            delBtn.classList.add('confirm');
+            delBtn.textContent = t('sure');
+            delBtn._t = setTimeout(() => {
+              delBtn.classList.remove('confirm');
+              delBtn.textContent = '🗑️';
+            }, 3000);
+            return;
+          }
+          clearTimeout(delBtn._t);
+          models.splice(i, 1);
+          save();
+          render();
+          showToast(t('deleted'));
+        };
+        buttons.append(delBtn);
+      }
+      info.append(name, price);
+      if (colorsRow) info.append(colorsRow);
+      info.append(buttons);
+      card.append(img, info);
+      grid.appendChild(card);
+    });
+  }
+
+  // ---------- Add model ----------
+  document.getElementById('addBtn').onclick = () => {
+    currentPhoto = null;
+    photoPreview.style.display = 'none';
+    photoPreview.src = '';
+    nameInput.value = '';
+    priceInput.value = '';
+    selectedColors = [];
+    qtyMap = {};
+    buildColorGrid();
+    buildQtyList();
+    overlay.classList.add('open');
+  };
+
+  document.getElementById('cancelBtn').onclick = () => overlay.classList.remove('open');
+  overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.remove('open'); };
+
+  photoDrop.onclick = () => photoInput.click();
+
+  photoInput.onchange = () => {
+    const file = photoInput.files[0];
+    if (!file) return;
+    // Сжимаем фотку, чтобы всё поместилось в localStorage
+    const img = new Image();
+    const reader = new FileReader();
+    reader.onload = (e) => { img.src = e.target.result; };
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxSide = 800;
+      let { width, height } = img;
+      if (width > height && width > maxSide) {
+        height = height * maxSide / width; width = maxSide;
+      } else if (height > maxSide) {
+        width = width * maxSide / height; height = maxSide;
+      }
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      currentPhoto = canvas.toDataURL('image/jpeg', 0.8);
+      photoPreview.src = currentPhoto;
+      photoPreview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // ---------- Share (файл-копия магазина для друзей) ----------
+  function buildShareHtml() {
+    const L = LANGS[lang];
+    const data = JSON.stringify(models).replace(/</g, '\\u003c');
+    return `<!DOCTYPE html>
+<html lang="${L.locale}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${L.title.replace('🖨️ ', '')}</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f1fb; color: #2d2a3e; min-height: 100vh; }
+  header { background: linear-gradient(135deg, #7c4dff, #ff6ec7); padding: 36px 20px 48px; text-align: center; color: white; border-radius: 0 0 32px 32px; }
+  header h1 { font-size: 2rem; margin-bottom: 8px; text-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+  header p { opacity: 0.9; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 20px; padding: 28px 20px 60px; max-width: 1100px; margin: 0 auto; }
+  .card { background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 24px rgba(124,77,255,0.15); display: flex; flex-direction: column; }
+  .card img { width: 100%; height: 200px; object-fit: cover; background: #eee; }
+  .card .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+  .card .name { font-weight: 700; font-size: 1.1rem; word-break: break-word; }
+  .card .price { color: #7c4dff; font-weight: 800; font-size: 1.25rem; }
+  .colors { display: flex; flex-wrap: wrap; gap: 8px; }
+  .color-chip { display: flex; align-items: center; gap: 3px; font-size: 0.85rem; color: #8a86a3; font-weight: 700; }
+  .color-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid rgba(0,0,0,0.15); }
+  .buy-btn { background: linear-gradient(135deg, #7c4dff, #ff6ec7); color: white; border: none; padding: 10px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: auto; }
+  .buy-btn:hover { opacity: 0.85; }
+  .toast { position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%); background: #2d2a3e; color: white; padding: 12px 22px; border-radius: 14px; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header><h1>${L.title}</h1><p>${L.tagline}</p></header>
+<main class="grid" id="grid"></main>
+<div class="toast" id="toast"></div>
+<script>
+const MODELS = ${data};
+const BUY_TEXT = ${JSON.stringify(L.buy)};
+const BUY_TOAST = ${JSON.stringify(L.buyToast)};
+const LOCALE = ${JSON.stringify(L.locale)};
+const toast = document.getElementById('toast');
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+function formatPrice(v) {
+  try {
+    return new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'EUR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(v);
+  } catch (e) { return v + ' \\u20ac'; }
+}
+const grid = document.getElementById('grid');
+MODELS.forEach(m => {
+  const card = document.createElement('div'); card.className = 'card';
+  const img = document.createElement('img'); img.src = m.photo; img.alt = m.name;
+  const info = document.createElement('div'); info.className = 'info';
+  const name = document.createElement('div'); name.className = 'name'; name.textContent = m.name;
+  const price = document.createElement('div'); price.className = 'price'; price.textContent = formatPrice(Number(m.price));
+  info.append(name, price);
+  if (Array.isArray(m.colors) && m.colors.length) {
+    const row = document.createElement('div'); row.className = 'colors';
+    m.colors.forEach(entry => {
+      const color = typeof entry === 'string' ? entry : entry.color;
+      const qty = typeof entry === 'string' ? null : entry.qty;
+      const chip = document.createElement('span'); chip.className = 'color-chip';
+      const dot = document.createElement('span'); dot.className = 'color-dot'; dot.style.background = color;
+      chip.appendChild(dot);
+      if (qty) { const q = document.createElement('span'); q.textContent = '\\u00d7' + qty; chip.appendChild(q); }
+      row.appendChild(chip);
+    });
+    info.append(row);
+  }
+  const buy = document.createElement('button'); buy.className = 'buy-btn'; buy.textContent = BUY_TEXT;
+  buy.onclick = () => showToast(BUY_TOAST.replace('{name}', m.name));
+  info.append(buy);
+  card.append(img, info);
+  grid.appendChild(card);
+});
+<\/script>
+</body>
+</html>`;
+  }
+
+  document.getElementById('shareBtn').onclick = () => {
+    if (!models.length) { showToast(t('shareEmpty')); return; }
+    const blob = new Blob([buildShareHtml()], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'my-3d-shop.html';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast(t('shareReady'));
+  };
+
+  document.getElementById('saveBtn').onclick = () => {
+    const name = nameInput.value.trim();
+    const price = priceInput.value;
+    if (!currentPhoto) { showToast(t('needPhoto')); return; }
+    if (!name) { showToast(t('needName')); return; }
+    if (price === '' || Number(price) < 0) { showToast(t('needPrice')); return; }
+    const colors = selectedColors.map(c => ({
+      color: c,
+      qty: Math.max(1, parseInt(qtyMap[c], 10) || 1)
+    }));
+    models.unshift({ photo: currentPhoto, name, price: Number(price), colors });
+    save();
+    render();
+    overlay.classList.remove('open');
+    showToast(t('added'));
+  };
+
+  loadAuth();
+  applyLang();
+  updateAuthUI();
+  updateOrdersBadge();
+
+  // Некоторые браузеры подгружают localStorage с задержкой — перечитываем после загрузки
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const d = loadModels();
+      if (d.length !== models.length) { models = d; }
+      const o = loadOrders();
+      if (o.length !== orders.length) { orders = o; }
+      updateOrdersBadge();
+      try { shopLocked = localStorage.getItem('locked3d') === '1'; } catch (e) {}
+      updateLockBtn();
+      loadAuth();
+      try {
+        const savedLang = localStorage.getItem('lang3d');
+        if (savedLang && LANGS[savedLang] && savedLang !== lang) { lang = savedLang; applyLang(); }
+      } catch (e) {}
+      updateAuthUI();
+    }, 300);
+  });
+</script>
+</body>
+</html>
