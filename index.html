@@ -461,6 +461,12 @@
   }
   .color-add:hover { border-color: var(--accent); color: var(--accent); }
 
+  .card .stock {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
   .card .colors {
     display: flex;
     flex-wrap: wrap;
@@ -739,7 +745,7 @@
   /* ---- Мобильные экраны (телефоны) ---- */
   .modal { max-height: 90vh; overflow-y: auto; }
 
-  @media (max-width: 640px) {
+  @media (max-width: 900px) {
     header { padding: 108px 16px 40px; }
     header h1 { font-size: 1.55rem; }
     header p { font-size: 0.9rem; }
@@ -904,7 +910,8 @@
       lockedTitle: 'The shop is closed 🔒', lockedHint: 'Come back later!',
       shopClosed: 'Shop is now closed 🔒', shopOpened: 'Shop is open again! 🎉',
       orderModalTitle: 'Place an order 🛒', chooseColor: 'Choose a color',
-      orderBtn: 'Order 🚀', needColor: 'Pick a color first 🎨', orderDeleted: 'Order removed 🗑️' },
+      orderBtn: 'Order 🚀', needColor: 'Pick a color first 🎨', orderDeleted: 'Order removed 🗑️',
+      inStock: 'In stock: {n}' },
     ru: { flag: '🇷🇺', name: 'Русский', locale: 'ru',
       title: '🖨️ Мои 3D Модельки', tagline: 'Напечатано с любовью — выбирай и покупай!',
       emptyTitle: 'Пока тут пусто!', emptyHint: 'Нажми на <b>плюсик</b> внизу, чтобы добавить свою первую модельку.',
@@ -939,7 +946,8 @@
       lockedTitle: 'Магазин закрыт 🔒', lockedHint: 'Заходи попозже!',
       shopClosed: 'Магазин закрыт 🔒', shopOpened: 'Магазин снова открыт! 🎉',
       orderModalTitle: 'Оформить заказ 🛒', chooseColor: 'Выбери цвет',
-      orderBtn: 'Заказать 🚀', needColor: 'Сначала выбери цвет 🎨', orderDeleted: 'Заказ удалён 🗑️' },
+      orderBtn: 'Заказать 🚀', needColor: 'Сначала выбери цвет 🎨', orderDeleted: 'Заказ удалён 🗑️',
+      inStock: 'В наличии: {n} шт' },
     es: { flag: '🇪🇸', name: 'Español', locale: 'es',
       title: '🖨️ Mis Modelos 3D', tagline: '¡Impreso con amor — elige y compra!',
       emptyTitle: '¡Aún no hay nada!', emptyHint: 'Pulsa el botón <b>más</b> abajo para añadir tu primer modelo.',
@@ -974,7 +982,8 @@
       lockedTitle: 'La tienda está cerrada 🔒', lockedHint: '¡Vuelve más tarde!',
       shopClosed: 'Tienda cerrada 🔒', shopOpened: '¡La tienda está abierta de nuevo! 🎉',
       orderModalTitle: 'Hacer un pedido 🛒', chooseColor: 'Elige un color',
-      orderBtn: 'Pedir 🚀', needColor: 'Primero elige un color 🎨', orderDeleted: 'Pedido eliminado 🗑️' },
+      orderBtn: 'Pedir 🚀', needColor: 'Primero elige un color 🎨', orderDeleted: 'Pedido eliminado 🗑️',
+      inStock: 'En stock: {n}' },
     fr: { flag: '🇫🇷', name: 'Français', locale: 'fr',
       title: '🖨️ Mes Modèles 3D', tagline: 'Imprimé avec amour — choisis et achète !',
       emptyTitle: 'Rien ici pour l’instant !', emptyHint: 'Appuie sur le bouton <b>plus</b> en bas pour ajouter ton premier modèle.',
@@ -1009,7 +1018,8 @@
       lockedTitle: 'La boutique est fermée 🔒', lockedHint: 'Reviens plus tard !',
       shopClosed: 'Boutique fermée 🔒', shopOpened: 'La boutique est rouverte ! 🎉',
       orderModalTitle: 'Passer commande 🛒', chooseColor: 'Choisis une couleur',
-      orderBtn: 'Commander 🚀', needColor: 'Choisis d’abord une couleur 🎨', orderDeleted: 'Commande supprimée 🗑️' },
+      orderBtn: 'Commander 🚀', needColor: 'Choisis d’abord une couleur 🎨', orderDeleted: 'Commande supprimée 🗑️',
+      inStock: 'En stock : {n}' },
     de: { flag: '🇩🇪', name: 'Deutsch', locale: 'de',
       title: '🖨️ Meine 3D-Modelle', tagline: 'Mit Liebe gedruckt — aussuchen und kaufen!',
       emptyTitle: 'Noch nichts hier!', emptyHint: 'Tippe unten auf das <b>Plus</b>, um dein erstes Modell hinzuzufügen.',
@@ -1044,7 +1054,8 @@
       lockedTitle: 'Der Shop ist geschlossen 🔒', lockedHint: 'Komm später wieder!',
       shopClosed: 'Shop geschlossen 🔒', shopOpened: 'Shop ist wieder offen! 🎉',
       orderModalTitle: 'Bestellung aufgeben 🛒', chooseColor: 'Wähle eine Farbe',
-      orderBtn: 'Bestellen 🚀', needColor: 'Wähle zuerst eine Farbe 🎨', orderDeleted: 'Bestellung gelöscht 🗑️' },
+      orderBtn: 'Bestellen 🚀', needColor: 'Wähle zuerst eine Farbe 🎨', orderDeleted: 'Bestellung gelöscht 🗑️',
+      inStock: 'Auf Lager: {n}' },
     it: { flag: '🇮🇹', name: 'Italiano', locale: 'it',
       title: '🖨️ I Miei Modelli 3D', tagline: 'Stampato con amore — scegli e compra!',
       emptyTitle: 'Ancora niente qui!', emptyHint: 'Tocca il pulsante <b>più</b> in basso per aggiungere il tuo primo modello.',
@@ -1079,7 +1090,8 @@
       lockedTitle: 'Il negozio è chiuso 🔒', lockedHint: 'Torna più tardi!',
       shopClosed: 'Negozio chiuso 🔒', shopOpened: 'Il negozio è di nuovo aperto! 🎉',
       orderModalTitle: 'Fai un ordine 🛒', chooseColor: 'Scegli un colore',
-      orderBtn: 'Ordina 🚀', needColor: 'Prima scegli un colore 🎨', orderDeleted: 'Ordine eliminato 🗑️' },
+      orderBtn: 'Ordina 🚀', needColor: 'Prima scegli un colore 🎨', orderDeleted: 'Ordine eliminato 🗑️',
+      inStock: 'Disponibili: {n}' },
     pt: { flag: '🇵🇹', name: 'Português', locale: 'pt',
       title: '🖨️ Meus Modelos 3D', tagline: 'Impresso com amor — escolha e compre!',
       emptyTitle: 'Nada aqui ainda!', emptyHint: 'Toque no botão <b>mais</b> abaixo para adicionar seu primeiro modelo.',
@@ -1114,7 +1126,8 @@
       lockedTitle: 'A loja está fechada 🔒', lockedHint: 'Volte mais tarde!',
       shopClosed: 'Loja fechada 🔒', shopOpened: 'A loja está aberta de novo! 🎉',
       orderModalTitle: 'Fazer um pedido 🛒', chooseColor: 'Escolha uma cor',
-      orderBtn: 'Pedir 🚀', needColor: 'Primeiro escolha uma cor 🎨', orderDeleted: 'Pedido excluído 🗑️' },
+      orderBtn: 'Pedir 🚀', needColor: 'Primeiro escolha uma cor 🎨', orderDeleted: 'Pedido excluído 🗑️',
+      inStock: 'Em estoque: {n}' },
     tr: { flag: '🇹🇷', name: 'Türkçe', locale: 'tr',
       title: '🖨️ 3D Modellerim', tagline: 'Sevgiyle basıldı — seç ve satın al!',
       emptyTitle: 'Burada henüz bir şey yok!', emptyHint: 'İlk modelini eklemek için aşağıdaki <b>artı</b> düğmesine bas.',
@@ -1149,7 +1162,8 @@
       lockedTitle: 'Mağaza kapalı 🔒', lockedHint: 'Sonra tekrar gel!',
       shopClosed: 'Mağaza kapatıldı 🔒', shopOpened: 'Mağaza yeniden açık! 🎉',
       orderModalTitle: 'Sipariş ver 🛒', chooseColor: 'Bir renk seç',
-      orderBtn: 'Sipariş ver 🚀', needColor: 'Önce bir renk seç 🎨', orderDeleted: 'Sipariş silindi 🗑️' },
+      orderBtn: 'Sipariş ver 🚀', needColor: 'Önce bir renk seç 🎨', orderDeleted: 'Sipariş silindi 🗑️',
+      inStock: 'Stokta: {n}' },
     zh: { flag: '🇨🇳', name: '中文', locale: 'zh',
       title: '🖨️ 我的3D模型', tagline: '用爱打印——挑选购买吧！',
       emptyTitle: '这里还什么都没有！', emptyHint: '点击下方的<b>加号</b>按钮，添加你的第一个模型。',
@@ -1184,7 +1198,8 @@
       lockedTitle: '商店已关闭 🔒', lockedHint: '晚点再来吧！',
       shopClosed: '商店已关闭 🔒', shopOpened: '商店又开门啦！🎉',
       orderModalTitle: '下订单 🛒', chooseColor: '选择颜色',
-      orderBtn: '下单 🚀', needColor: '请先选择颜色 🎨', orderDeleted: '订单已删除 🗑️' },
+      orderBtn: '下单 🚀', needColor: '请先选择颜色 🎨', orderDeleted: '订单已删除 🗑️',
+      inStock: '库存：{n} 个' },
     ja: { flag: '🇯🇵', name: '日本語', locale: 'ja',
       title: '🖨️ わたしの3Dモデル', tagline: '愛をこめてプリント——選んで買ってね！',
       emptyTitle: 'まだ何もないよ！', emptyHint: '下の<b>プラス</b>ボタンを押して、最初のモデルを追加しよう。',
@@ -1219,7 +1234,8 @@
       lockedTitle: 'お店はお休み中 🔒', lockedHint: 'また来てね！',
       shopClosed: 'お店を閉めたよ 🔒', shopOpened: 'お店をまた開けたよ！🎉',
       orderModalTitle: '注文する 🛒', chooseColor: '色を選んでね',
-      orderBtn: '注文 🚀', needColor: 'まず色を選んでね 🎨', orderDeleted: '注文を削除したよ 🗑️' }
+      orderBtn: '注文 🚀', needColor: 'まず色を選んでね 🎨', orderDeleted: '注文を削除したよ 🗑️',
+      inStock: '在庫：{n}個' }
   };
 
   let lang = 'en';
@@ -1837,6 +1853,16 @@
       price.className = 'price';
       price.textContent = formatPrice(Number(m.price));
 
+      // Общее количество в наличии — складываем все цвета
+      let stockRow = null;
+      const totalStock = (m.colors || []).reduce((sum, entry) =>
+        sum + (typeof entry === 'string' ? 0 : (parseInt(entry.qty, 10) || 0)), 0);
+      if (totalStock > 0) {
+        stockRow = document.createElement('div');
+        stockRow.className = 'stock';
+        stockRow.textContent = '📦 ' + t('inStock').replace('{n}', totalStock);
+      }
+
       let colorsRow = null;
       if (Array.isArray(m.colors) && m.colors.length) {
         colorsRow = document.createElement('div');
@@ -1896,6 +1922,7 @@
         buttons.append(delBtn);
       }
       info.append(name, price);
+      if (stockRow) info.append(stockRow);
       if (colorsRow) info.append(colorsRow);
       info.append(buttons);
       card.append(img, info);
