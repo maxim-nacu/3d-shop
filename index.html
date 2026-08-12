@@ -687,6 +687,55 @@
   .share-btn:hover { transform: scale(1.1); }
   body:not(.owner) .share-btn { display: none; }
 
+  /* ---- Buy modal (страничка заказа) ---- */
+  .buy-photo {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    background: #eee;
+  }
+
+  .buy-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .buy-name { font-weight: 700; font-size: 1.15rem; word-break: break-word; }
+  .buy-price { color: var(--accent); font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
+
+  .order-del {
+    background: #f0edf8;
+    color: var(--muted);
+    border: none;
+    padding: 6px 9px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    white-space: nowrap;
+  }
+  .order-del:hover { background: #ffe3e3; color: #e05555; }
+
+  .order-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .order-color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(0,0,0,0.15);
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 6px;
+  }
+
   /* ---- Мобильные экраны (телефоны) ---- */
   .modal { max-height: 90vh; overflow-y: auto; }
 
@@ -758,6 +807,23 @@
     <div class="modal-buttons">
       <button class="cancel-btn" id="cancelBtn">Cancel</button>
       <button class="save-btn" id="saveBtn">Add 🚀</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="buyOverlay">
+  <div class="modal">
+    <h2 id="tBuyTitle">Place an order 🛒</h2>
+    <img class="buy-photo" id="buyPhoto" alt="">
+    <div class="buy-name-row">
+      <span class="buy-name" id="buyName"></span>
+      <span class="buy-price" id="buyPrice"></span>
+    </div>
+    <div class="colors-label" id="tChooseColor" style="display:none">Choose a color</div>
+    <div class="color-grid" id="buyColorGrid"></div>
+    <div class="modal-buttons">
+      <button class="cancel-btn" id="buyCancelBtn">Cancel</button>
+      <button class="save-btn" id="buyOrderBtn">Order 🚀</button>
     </div>
   </div>
 </div>
@@ -836,7 +902,9 @@
       shortCode: 'The code needs at least 4 characters',
       lockClose: 'Close the shop', lockOpen: 'Open the shop',
       lockedTitle: 'The shop is closed 🔒', lockedHint: 'Come back later!',
-      shopClosed: 'Shop is now closed 🔒', shopOpened: 'Shop is open again! 🎉' },
+      shopClosed: 'Shop is now closed 🔒', shopOpened: 'Shop is open again! 🎉',
+      orderModalTitle: 'Place an order 🛒', chooseColor: 'Choose a color',
+      orderBtn: 'Order 🚀', needColor: 'Pick a color first 🎨', orderDeleted: 'Order removed 🗑️' },
     ru: { flag: '🇷🇺', name: 'Русский', locale: 'ru',
       title: '🖨️ Мои 3D Модельки', tagline: 'Напечатано с любовью — выбирай и покупай!',
       emptyTitle: 'Пока тут пусто!', emptyHint: 'Нажми на <b>плюсик</b> внизу, чтобы добавить свою первую модельку.',
@@ -869,7 +937,9 @@
       shortCode: 'Код должен быть не короче 4 символов',
       lockClose: 'Закрыть магазин', lockOpen: 'Открыть магазин',
       lockedTitle: 'Магазин закрыт 🔒', lockedHint: 'Заходи попозже!',
-      shopClosed: 'Магазин закрыт 🔒', shopOpened: 'Магазин снова открыт! 🎉' },
+      shopClosed: 'Магазин закрыт 🔒', shopOpened: 'Магазин снова открыт! 🎉',
+      orderModalTitle: 'Оформить заказ 🛒', chooseColor: 'Выбери цвет',
+      orderBtn: 'Заказать 🚀', needColor: 'Сначала выбери цвет 🎨', orderDeleted: 'Заказ удалён 🗑️' },
     es: { flag: '🇪🇸', name: 'Español', locale: 'es',
       title: '🖨️ Mis Modelos 3D', tagline: '¡Impreso con amor — elige y compra!',
       emptyTitle: '¡Aún no hay nada!', emptyHint: 'Pulsa el botón <b>más</b> abajo para añadir tu primer modelo.',
@@ -902,7 +972,9 @@
       shortCode: 'El código necesita al menos 4 caracteres',
       lockClose: 'Cerrar la tienda', lockOpen: 'Abrir la tienda',
       lockedTitle: 'La tienda está cerrada 🔒', lockedHint: '¡Vuelve más tarde!',
-      shopClosed: 'Tienda cerrada 🔒', shopOpened: '¡La tienda está abierta de nuevo! 🎉' },
+      shopClosed: 'Tienda cerrada 🔒', shopOpened: '¡La tienda está abierta de nuevo! 🎉',
+      orderModalTitle: 'Hacer un pedido 🛒', chooseColor: 'Elige un color',
+      orderBtn: 'Pedir 🚀', needColor: 'Primero elige un color 🎨', orderDeleted: 'Pedido eliminado 🗑️' },
     fr: { flag: '🇫🇷', name: 'Français', locale: 'fr',
       title: '🖨️ Mes Modèles 3D', tagline: 'Imprimé avec amour — choisis et achète !',
       emptyTitle: 'Rien ici pour l’instant !', emptyHint: 'Appuie sur le bouton <b>plus</b> en bas pour ajouter ton premier modèle.',
@@ -935,7 +1007,9 @@
       shortCode: 'Le code doit faire au moins 4 caractères',
       lockClose: 'Fermer la boutique', lockOpen: 'Ouvrir la boutique',
       lockedTitle: 'La boutique est fermée 🔒', lockedHint: 'Reviens plus tard !',
-      shopClosed: 'Boutique fermée 🔒', shopOpened: 'La boutique est rouverte ! 🎉' },
+      shopClosed: 'Boutique fermée 🔒', shopOpened: 'La boutique est rouverte ! 🎉',
+      orderModalTitle: 'Passer commande 🛒', chooseColor: 'Choisis une couleur',
+      orderBtn: 'Commander 🚀', needColor: 'Choisis d’abord une couleur 🎨', orderDeleted: 'Commande supprimée 🗑️' },
     de: { flag: '🇩🇪', name: 'Deutsch', locale: 'de',
       title: '🖨️ Meine 3D-Modelle', tagline: 'Mit Liebe gedruckt — aussuchen und kaufen!',
       emptyTitle: 'Noch nichts hier!', emptyHint: 'Tippe unten auf das <b>Plus</b>, um dein erstes Modell hinzuzufügen.',
@@ -968,7 +1042,9 @@
       shortCode: 'Der Code braucht mindestens 4 Zeichen',
       lockClose: 'Shop schließen', lockOpen: 'Shop öffnen',
       lockedTitle: 'Der Shop ist geschlossen 🔒', lockedHint: 'Komm später wieder!',
-      shopClosed: 'Shop geschlossen 🔒', shopOpened: 'Shop ist wieder offen! 🎉' },
+      shopClosed: 'Shop geschlossen 🔒', shopOpened: 'Shop ist wieder offen! 🎉',
+      orderModalTitle: 'Bestellung aufgeben 🛒', chooseColor: 'Wähle eine Farbe',
+      orderBtn: 'Bestellen 🚀', needColor: 'Wähle zuerst eine Farbe 🎨', orderDeleted: 'Bestellung gelöscht 🗑️' },
     it: { flag: '🇮🇹', name: 'Italiano', locale: 'it',
       title: '🖨️ I Miei Modelli 3D', tagline: 'Stampato con amore — scegli e compra!',
       emptyTitle: 'Ancora niente qui!', emptyHint: 'Tocca il pulsante <b>più</b> in basso per aggiungere il tuo primo modello.',
@@ -1001,7 +1077,9 @@
       shortCode: 'Il codice deve avere almeno 4 caratteri',
       lockClose: 'Chiudi il negozio', lockOpen: 'Apri il negozio',
       lockedTitle: 'Il negozio è chiuso 🔒', lockedHint: 'Torna più tardi!',
-      shopClosed: 'Negozio chiuso 🔒', shopOpened: 'Il negozio è di nuovo aperto! 🎉' },
+      shopClosed: 'Negozio chiuso 🔒', shopOpened: 'Il negozio è di nuovo aperto! 🎉',
+      orderModalTitle: 'Fai un ordine 🛒', chooseColor: 'Scegli un colore',
+      orderBtn: 'Ordina 🚀', needColor: 'Prima scegli un colore 🎨', orderDeleted: 'Ordine eliminato 🗑️' },
     pt: { flag: '🇵🇹', name: 'Português', locale: 'pt',
       title: '🖨️ Meus Modelos 3D', tagline: 'Impresso com amor — escolha e compre!',
       emptyTitle: 'Nada aqui ainda!', emptyHint: 'Toque no botão <b>mais</b> abaixo para adicionar seu primeiro modelo.',
@@ -1034,7 +1112,9 @@
       shortCode: 'O código precisa de pelo menos 4 caracteres',
       lockClose: 'Fechar a loja', lockOpen: 'Abrir a loja',
       lockedTitle: 'A loja está fechada 🔒', lockedHint: 'Volte mais tarde!',
-      shopClosed: 'Loja fechada 🔒', shopOpened: 'A loja está aberta de novo! 🎉' },
+      shopClosed: 'Loja fechada 🔒', shopOpened: 'A loja está aberta de novo! 🎉',
+      orderModalTitle: 'Fazer um pedido 🛒', chooseColor: 'Escolha uma cor',
+      orderBtn: 'Pedir 🚀', needColor: 'Primeiro escolha uma cor 🎨', orderDeleted: 'Pedido excluído 🗑️' },
     tr: { flag: '🇹🇷', name: 'Türkçe', locale: 'tr',
       title: '🖨️ 3D Modellerim', tagline: 'Sevgiyle basıldı — seç ve satın al!',
       emptyTitle: 'Burada henüz bir şey yok!', emptyHint: 'İlk modelini eklemek için aşağıdaki <b>artı</b> düğmesine bas.',
@@ -1067,7 +1147,9 @@
       shortCode: 'Kod en az 4 karakter olmalı',
       lockClose: 'Mağazayı kapat', lockOpen: 'Mağazayı aç',
       lockedTitle: 'Mağaza kapalı 🔒', lockedHint: 'Sonra tekrar gel!',
-      shopClosed: 'Mağaza kapatıldı 🔒', shopOpened: 'Mağaza yeniden açık! 🎉' },
+      shopClosed: 'Mağaza kapatıldı 🔒', shopOpened: 'Mağaza yeniden açık! 🎉',
+      orderModalTitle: 'Sipariş ver 🛒', chooseColor: 'Bir renk seç',
+      orderBtn: 'Sipariş ver 🚀', needColor: 'Önce bir renk seç 🎨', orderDeleted: 'Sipariş silindi 🗑️' },
     zh: { flag: '🇨🇳', name: '中文', locale: 'zh',
       title: '🖨️ 我的3D模型', tagline: '用爱打印——挑选购买吧！',
       emptyTitle: '这里还什么都没有！', emptyHint: '点击下方的<b>加号</b>按钮，添加你的第一个模型。',
@@ -1100,7 +1182,9 @@
       shortCode: '代码至少需要4个字符',
       lockClose: '关闭商店', lockOpen: '打开商店',
       lockedTitle: '商店已关闭 🔒', lockedHint: '晚点再来吧！',
-      shopClosed: '商店已关闭 🔒', shopOpened: '商店又开门啦！🎉' },
+      shopClosed: '商店已关闭 🔒', shopOpened: '商店又开门啦！🎉',
+      orderModalTitle: '下订单 🛒', chooseColor: '选择颜色',
+      orderBtn: '下单 🚀', needColor: '请先选择颜色 🎨', orderDeleted: '订单已删除 🗑️' },
     ja: { flag: '🇯🇵', name: '日本語', locale: 'ja',
       title: '🖨️ わたしの3Dモデル', tagline: '愛をこめてプリント——選んで買ってね！',
       emptyTitle: 'まだ何もないよ！', emptyHint: '下の<b>プラス</b>ボタンを押して、最初のモデルを追加しよう。',
@@ -1133,7 +1217,9 @@
       shortCode: 'コードは4文字以上にしてね',
       lockClose: 'お店を閉める', lockOpen: 'お店を開ける',
       lockedTitle: 'お店はお休み中 🔒', lockedHint: 'また来てね！',
-      shopClosed: 'お店を閉めたよ 🔒', shopOpened: 'お店をまた開けたよ！🎉' }
+      shopClosed: 'お店を閉めたよ 🔒', shopOpened: 'お店をまた開けたよ！🎉',
+      orderModalTitle: '注文する 🛒', chooseColor: '色を選んでね',
+      orderBtn: '注文 🚀', needColor: 'まず色を選んでね 🎨', orderDeleted: '注文を削除したよ 🗑️' }
   };
 
   let lang = 'en';
@@ -1480,7 +1566,7 @@
       return;
     }
     let total = 0;
-    orders.slice().reverse().forEach(o => {
+    orders.map((o, idx) => ({ o, idx })).reverse().forEach(({ o, idx }) => {
       total += Number(o.price) || 0;
       const row = document.createElement('div');
       row.className = 'order-row';
@@ -1491,6 +1577,12 @@
       const name = document.createElement('span');
       name.className = 'order-name';
       name.textContent = '🛒 ' + o.name;
+      if (o.color) {
+        const dot = document.createElement('span');
+        dot.className = 'order-color-dot';
+        dot.style.background = o.color;
+        name.appendChild(dot);
+      }
 
       const buyer = document.createElement('span');
       buyer.className = 'order-buyer';
@@ -1501,11 +1593,38 @@
 
       left.append(name, buyer);
 
+      const right = document.createElement('div');
+      right.className = 'order-right';
+
       const sum = document.createElement('span');
       sum.className = 'order-sum';
       sum.textContent = formatPrice(Number(o.price) || 0);
 
-      row.append(left, sum);
+      // Удаление одного заказа: первое нажатие — «Точно?», второе — удаляем
+      const del = document.createElement('button');
+      del.className = 'order-del';
+      del.textContent = '🗑️';
+      del.title = t('delTitle');
+      del.onclick = () => {
+        if (!del.classList.contains('confirm')) {
+          del.classList.add('confirm');
+          del.textContent = t('sure');
+          del._t = setTimeout(() => {
+            del.classList.remove('confirm');
+            del.textContent = '🗑️';
+          }, 3000);
+          return;
+        }
+        clearTimeout(del._t);
+        orders.splice(idx, 1);
+        saveOrders();
+        updateOrdersBadge();
+        renderOrders();
+        showToast(t('orderDeleted'));
+      };
+
+      right.append(sum, del);
+      row.append(left, right);
       ordersList.appendChild(row);
     });
     const totalRow = document.createElement('div');
@@ -1513,6 +1632,58 @@
     totalRow.innerHTML = `<span>${t('ordersTotal')}</span><span class="sum">${formatPrice(total)}</span>`;
     ordersList.appendChild(totalRow);
   }
+
+  // ---------- Buy modal (страничка заказа с выбором цвета) ----------
+  const buyOverlay = document.getElementById('buyOverlay');
+  let buyModel = null;
+  let buyColor = null;
+
+  function modelColors(m) {
+    // Старые модельки хранят цвет строкой, новые — объектом с количеством
+    return (m.colors || []).map(e => typeof e === 'string' ? { color: e } : e);
+  }
+
+  function buildBuyColorGrid() {
+    const bGrid = document.getElementById('buyColorGrid');
+    const label = document.getElementById('tChooseColor');
+    bGrid.innerHTML = '';
+    const colors = modelColors(buyModel);
+    label.style.display = colors.length ? 'block' : 'none';
+    colors.forEach(e => {
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'color-swatch' + (buyColor === e.color ? ' selected' : '');
+      sw.style.background = e.color;
+      sw.onclick = () => { buyColor = e.color; buildBuyColorGrid(); };
+      bGrid.appendChild(sw);
+    });
+  }
+
+  function openBuyModal(m) {
+    buyModel = m;
+    buyColor = null;
+    document.getElementById('buyPhoto').src = m.photo;
+    document.getElementById('buyName').textContent = m.name;
+    document.getElementById('buyPrice').textContent = formatPrice(Number(m.price));
+    buildBuyColorGrid();
+    buyOverlay.classList.add('open');
+  }
+
+  document.getElementById('buyCancelBtn').onclick = () => buyOverlay.classList.remove('open');
+  buyOverlay.onclick = (e) => { if (e.target === buyOverlay) buyOverlay.classList.remove('open'); };
+
+  document.getElementById('buyOrderBtn').onclick = () => {
+    if (!buyModel) return;
+    if (modelColors(buyModel).length && !buyColor) { showToast(t('needColor')); return; }
+    orders.push({
+      name: buyModel.name, price: Number(buyModel.price),
+      buyer: session || '?', ts: Date.now(), color: buyColor
+    });
+    saveOrders();
+    updateOrdersBadge();
+    buyOverlay.classList.remove('open');
+    showToast(t('orderPlaced'));
+  };
 
   document.getElementById('ordersBtn').onclick = () => {
     renderOrders();
@@ -1604,6 +1775,10 @@
     ordersClearBtn.classList.remove('confirm');
     ordersClearBtn.textContent = t('ordersClear');
     document.getElementById('ordersCloseBtn').textContent = 'OK';
+    document.getElementById('tBuyTitle').textContent = t('orderModalTitle');
+    document.getElementById('tChooseColor').textContent = t('chooseColor');
+    document.getElementById('buyCancelBtn').textContent = t('cancel');
+    document.getElementById('buyOrderBtn').textContent = t('orderBtn');
     if (ordersOverlay.classList.contains('open')) renderOrders();
     applyAuthTexts();
     buildLangPanel();
@@ -1691,12 +1866,7 @@
       const buyBtn = document.createElement('button');
       buyBtn.className = 'buy-btn';
       buyBtn.textContent = t('buy');
-      buyBtn.onclick = () => {
-        orders.push({ name: m.name, price: Number(m.price), buyer: session || '?', ts: Date.now() });
-        saveOrders();
-        updateOrdersBadge();
-        showToast(t('orderPlaced'));
-      };
+      buyBtn.onclick = () => openBuyModal(m);
 
       buttons.append(buyBtn);
 
